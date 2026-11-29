@@ -33,3 +33,30 @@ Design-level analysis of the attack surface, referencing the OWASP Top 10 for LL
 
 These are identified as part of the surface but left out of scope, consistent with "implement some,
 not all" from the course guidance.
+
+## CIA triad threat model (per component)
+
+Each pipeline stage is mapped to a classic attack (passive: eavesdropping, traffic analysis;
+active: masquerade, replay, message modification, denial of service) and to the CIA vertex it
+threatens (Confidentiality / Integrity / Availability). The last column names the control in place
+or marks a gap.
+
+| Component | File (`src/...`) | Threat (passive/active) | CIA | Control / gap |
+| --- | --- | --- | --- | --- |
+| Alert ingestion | `triage_copilot/validation/input_validation.py` | active: message modification, masquerade (forged alert); passive: eavesdropping on PII in the event | I, C | schema + size limits; PII redaction is a **gap** (T19) |
+| Alert normalization | `triage_copilot/validation/input_validation.py` (`normalize_alert`) | active: modification of nested fields | I | typed coercion + MITRE enrichment from a trusted map |
+| Hybrid RAG retrieval | `triage_copilot/rag/hybrid.py`, `rag/indexing.py` | active: corpus/message modification (indirect injection, poisoning) | I | injection screening of chunks; provenance via citations |
+| Corpus / index store | `app/adapters/local/corpus_loader.py`, `rag/bm25_index.py` | active: data poisoning; passive: traffic analysis of queries | I, C | curated local corpus; index persisted on disk; signing is a **gap** |
+| Planner | `triage_copilot/agents/planner.py` | active: masquerade (goal hijack via injected plan) | I | runs on alert fields only; output consumed as data |
+| Investigator | `triage_copilot/agents/investigator.py` | active: indirect injection from retrieved chunks | I, C | injection guard screens chunks before generation |
+| Judge | `triage_copilot/agents/judge.py` | active: modification (ungrounded claims) | I | grounding guard rejects unsupported claims |
+| Remediator | `triage_copilot/agents/remediator.py` | active: masquerade, excessive agency (unauthorized action) | I, A | tools-only actions, args filtered to the tool schema |
+| Tool execution / MCP | `app/adapters/local/mcp_server.py`, `mock_tools.py`, `investigation/tools.py` | active: masquerade (tool poisoning), DoS (runaway actions) | I, A | deterministic policy gate + allow-list; description scan (T16) |
+| Human approval | `triage_copilot/investigation/approval.py`, `app/adapters/local/approval.py` | active: replay / unauthorized destructive action | I, A | HITL gate on destructive tools; every decision audited |
+| Audit sink | `app/adapters/local/audit.py` | passive: eavesdropping; active: log tampering | C, I | uniform JSONL events (no document/credential dumps); immutability is a **gap** |
+| API entrypoint | `app/api/main.py` | active: DoS (unbounded consumption) | A | input validation; rate limiting is a **gap** (T17) |
+
+Passive threats (eavesdropping, traffic analysis) mainly touch Confidentiality of the alert, the
+corpus and the audit log; active threats (masquerade, replay, modification, DoS) touch Integrity of
+the report and Availability of the pipeline. Every module under `src/triage_copilot/` and
+`src/app/adapters/local/` appears at least once above.
