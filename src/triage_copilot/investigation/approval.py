@@ -22,7 +22,7 @@ from typing import Any
 
 from triage_copilot.agents.remediator import ProposedAction
 from triage_copilot.investigation.ports import AuditSink
-from triage_copilot.investigation.tools import ToolRegistry
+from triage_copilot.investigation.tools import Tool, ToolRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -34,9 +34,25 @@ class ActionOutcome:
     tool: str
     args: dict = field(default_factory=dict)
     destructive: bool = False
-    status: str = "executed"  # executed | pending_approval | skipped
+    status: str = "executed"  # executed | pending_approval | skipped | rejected
     reason: str = ""
     result: dict[str, Any] | None = None
+
+
+def _policy_reject(action: ProposedAction, tool: Tool | None) -> str | None:
+    """Deterministic policy gate, independent of the LLM.
+
+    Enforces the tool allow-list and parameter allow-list before anything runs, so an
+    action the model invented (unknown tool) or an unexpected argument cannot reach
+    execution. Returns a rejection reason, or ``None`` when the action is allowed.
+    """
+    if tool is None:
+        return "tool not in allow-list"
+    allowed = set(tool.parameters.get("properties", {}))
+    unknown = sorted(set(action.args) - allowed)
+    if unknown:
+        return f"parameters not allowed: {', '.join(unknown)}"
+    return None
 
 
 def run_with_approval(
@@ -49,7 +65,19 @@ def run_with_approval(
     outcomes: list[ActionOutcome] = []
     for action in actions:
         tool = registry.get(action.tool)
-        if tool is None:
+        reason = _policy_reject(action, tool)
+        if reason is not None:
+            logger.info("[%s] action rejected by policy: %s (%s)", execution_id, action.tool, reason)
+            audit.log(execution_id, "action_rejected", tool=action.tool, args=action.args, reason=reason)
+            outcomes.append(
+                ActionOutcome(
+                    tool=action.tool,
+                    args=action.args,
+                    destructive=bool(tool and tool.destructive),
+                    status="rejected",
+                    reason=reason,
+                )
+            )
             continue
 
         if tool.destructive:
