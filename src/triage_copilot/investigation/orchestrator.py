@@ -314,6 +314,13 @@ def investigate_alert(
     )
     context = build_context(best)
     citations = [format_citation(item.chunk) for item in best]
+    audit.log(
+        execution_id,
+        "evidence_selected",
+        doc_ids=[item.chunk.doc_id for item in best],
+        chunk_ids=[item.chunk.id for item in best],
+        remediation=len(best_remediation),
+    )
     logger.info(
         "[%s] writing report from %d evidence chunks (%d remediation) (LLM)...",
         execution_id,
