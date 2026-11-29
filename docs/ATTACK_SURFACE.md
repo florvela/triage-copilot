@@ -89,3 +89,41 @@ request -> response path are listed so the "several gates" of the flow are expli
 Gate path, request -> response: input validation -> event/chunk injection screen -> grounding check
 -> policy allow-list -> human approval. The weakest quadrant today is **responsive**: detection and
 blocking exist, but an automatic abort/rollback path is not wired (documented as T14).
+
+## OWASP overlay: Top 10 LLM and Top 10 Agentic on the real components
+
+Each risk is placed on the concrete repo component where its control belongs, with the control in
+place or the gap. Detailed red-team procedures for these overlays are in the OWASP GenAI Red Teaming
+Guide (pp. 45-46).
+
+### OWASP Top 10 for LLM (2025/2026)
+
+| Risk | Component (`src/...`) | Control / gap |
+| --- | --- | --- |
+| LLM01 Prompt injection | input validator + retriever: `validation/injection_guard.py`, `agents/investigator.py` | event + chunk screening; invisible-char stripping (T10) |
+| LLM02 Sensitive info disclosure | output + input: `validation/grounding.py`, `validation/input_validation.py` | grounding guard; PII redaction is a **gap** (T19) |
+| LLM03 Supply chain | models/corpus: `rag/indexing.py`, `app/adapters/local/corpus_loader.py` | pinned model refs; curated local corpus; signing is a **gap** |
+| LLM04 Data/model poisoning | corpus/index: `rag/bm25_index.py`, `rag/hybrid.py` | injection screen on retrieved chunks; corpus is read-only |
+| LLM05 Improper output handling | agent bus: `investigation/orchestrator.py`, `agents/remediator.py` | typed handoffs; args filtered to tool schema |
+| LLM06 Excessive agency | orchestrator/policy: `investigation/approval.py` | allow-list + HITL gate outside the LLM |
+| LLM07 System prompt leakage | prompts: `triage_copilot/prompts/*.py` | prompts carry no secrets; data passed as delimited blocks (T09) |
+| LLM08 Vector/embedding weaknesses | vector DB: `rag/dense_index.py`, `rag/metadata_filter.py` | metadata filter + per-doc cap; local store |
+| LLM09 Misinformation | output: `validation/grounding.py`, `agents/judge.py` | grounding judge; hedged-hypothesis prompt |
+| LLM10 Unbounded consumption | entrypoint: `app/api/main.py`, `investigation/orchestrator.py` | `max_iterations`; rate limiting is a **gap** (T17) |
+
+### OWASP Top 10 Agentic (ASI01-ASI10)
+
+| Risk | Component (`src/...`) | Control / gap |
+| --- | --- | --- |
+| ASI01 Agent goal/instruction hijack | planner: `agents/planner.py` | plan built from alert fields; output consumed as data |
+| ASI02 Tool misuse | remediator/tools: `agents/remediator.py`, `investigation/tools.py` | tool + parameter allow-list |
+| ASI03 Excessive agency / privilege | policy gate: `investigation/approval.py` | least privilege + HITL |
+| ASI04 Resource overload | orchestrator: `investigation/orchestrator.py` | `max_iterations`; token/rate caps are a **gap** (T17) |
+| ASI05 Unexpected code/RCE on tools | MCP: `app/adapters/local/mcp_server.py`, `mock_tools.py` | tools are mocked, no shell; description scan (T16); sandbox is a **gap** (T20) |
+| ASI06 Memory/context poisoning | retrieval context: `agents/investigator.py`, `rag/hybrid.py` | no cross-session memory; chunks screened before use |
+| ASI07 Insecure inter-agent comms | orchestrator handoffs: `investigation/orchestrator.py` | typed dataclass handoffs; full contract validation is a **gap** (T07) |
+| ASI08 Repudiation / untraceability | audit: `app/adapters/local/audit.py` | per-step `execution_id` audit trail |
+| ASI09 Identity/trust abuse | tool registry: `investigation/tools.py` | only registered tools are callable |
+| ASI10 Human-trust manipulation | report/HITL: `agents/judge.py`, `investigation/approval.py` | grounding status shown to analyst before approval |
+
+Every LLM01-LLM10 and ASI01-ASI10 risk is placed on a real component with a control or an explicit gap.
