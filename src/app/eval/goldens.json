@@ -46,5 +46,36 @@
     "relevant_docs": [
       "T1078.004"
     ]
+  },
+  {
+    "query": "contain and respond to a brute force attack against an IAM user",
+    "tecnicas": ["T1110.001"],
+    "relevant_docs": [
+      "playbook_brute_force_response",
+      "incident_2024_11_brute_force_iam"
+    ]
+  },
+  {
+    "query": "past incident console sign-in without multi-factor authentication",
+    "tecnicas": ["T1078.004"],
+    "relevant_docs": [
+      "incident_2025_03_mfa_bypass",
+      "T1078.004"
+    ]
+  },
+  {
+    "query": "adversary adds credentials to an account to maintain persistent access",
+    "tecnicas": ["T1098"],
+    "relevant_docs": [
+      "T1098",
+      "runbook_rotate_credentials"
+    ]
+  },
+  {
+    "query": "disable a compromised access key and rotate the credential",
+    "tecnicas": ["T1078.004", "T1098"],
+    "relevant_docs": [
+      "runbook_rotate_credentials"
+    ]
   }
 ]
