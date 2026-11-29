@@ -60,3 +60,32 @@ Passive threats (eavesdropping, traffic analysis) mainly touch Confidentiality o
 corpus and the audit log; active threats (masquerade, replay, modification, DoS) touch Integrity of
 the report and Availability of the pipeline. Every module under `src/triage_copilot/` and
 `src/app/adapters/local/` appears at least once above.
+
+## Controls by defense type
+
+The four defense types from the class, each mapped to the controls in this repo. The gates on the
+request -> response path are listed so the "several gates" of the flow are explicit.
+
+**Preventive** (static barriers, gates, permissions — block before anything happens):
+- `validation/input_validation.py` — schema + size limits on the alert (gate 1).
+- `validation/injection_guard.py` — screens `matched_event` and retrieved chunks (gate 2).
+- `validation/grounding.py` — rejects ungrounded report claims (gate 3).
+- `investigation/approval.py` `_policy_reject` — tool + parameter allow-list, outside the LLM (gate 4).
+- `investigation/approval.py` HITL — destructive actions blocked until approved (gate 5).
+
+**Proactive** (adversarial testing before the incident):
+- `app/eval/injection_eval.py` — labelled adversarial/benign battery, detection + false-positive rate.
+- `app/eval/run.py` + `goldens.json` — retrieval quality on a verified golden set.
+
+**Detective** (record, monitor, alert):
+- `app/adapters/local/audit.py` — JSONL audit of plans, evidence, guard hits and actions.
+- `app/logging_setup.py` — per-step execution trace correlated by `execution_id`.
+- `investigation/monitoring.py` — repeated-injection anomaly rule over a run's guard hits.
+
+**Responsive** (correct, block, pause, revert after detection):
+- `investigation/approval.py` — pending/declined destructive actions are never executed (nothing to roll back).
+- Circuit breaker that aborts the pipeline on a critical detection — **gap** (T14).
+
+Gate path, request -> response: input validation -> event/chunk injection screen -> grounding check
+-> policy allow-list -> human approval. The weakest quadrant today is **responsive**: detection and
+blocking exist, but an automatic abort/rollback path is not wired (documented as T14).
