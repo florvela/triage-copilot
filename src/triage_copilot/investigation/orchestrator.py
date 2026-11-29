@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from triage_copilot.agents.investigator import Investigator, build_context, format_citation
 from triage_copilot.agents.judge import Judge
 from triage_copilot.llm.client import LLMUnavailable, LocalLLM
+from triage_copilot.llm.metering import MeteredLLM
 from triage_copilot.agents.planner import Planner
 from triage_copilot.agents.remediator import Remediator
 from triage_copilot.config import PipelineConfig
@@ -43,6 +44,8 @@ class InvestigationResult:
     execution_id: str
     actions: list[ActionOutcome] = field(default_factory=list)
     closure: str = ""
+    llm_calls: int = 0
+    llm_ms: float = 0.0
 
 
 def _record_flagged(audit: AuditSink, execution_id: str, flagged, phase: str) -> None:
@@ -159,6 +162,9 @@ def investigate_alert(
         alert.get("severity"),
         alert.get("mitre_techniques"),
     )
+    # Count LLM calls and latency for this run: every agent shares this wrapped client.
+    meter = MeteredLLM(llm)
+    llm = meter
     planner = Planner(llm)
     investigator = Investigator(store, reranker, cfg, guard)
     judge = Judge(llm)
@@ -210,8 +216,20 @@ def investigate_alert(
             on_report(report, True, "no external knowledge required")
         actions = _remediate(alert, report, llm, tools, approver, audit, execution_id)
         closure = _write_closure(llm, alert, report, actions) if tools is not None else ""
-        logger.info("[%s] done (no retrieval)", execution_id)
-        audit.log(execution_id, "completed", used_retrieval=False, grounded=True, actions=len(actions))
+        logger.info(
+            "[%s] done (no retrieval); LLM calls=%d, total_ms=%.0f",
+            execution_id,
+            meter.stats.calls,
+            meter.stats.total_ms,
+        )
+        audit.log(
+            execution_id,
+            "completed",
+            used_retrieval=False,
+            grounded=True,
+            actions=len(actions),
+            llm_calls=meter.stats.calls,
+        )
         return InvestigationResult(
             report=report,
             grounded=True,
@@ -223,6 +241,8 @@ def investigate_alert(
             execution_id=execution_id,
             actions=actions,
             closure=closure,
+            llm_calls=meter.stats.calls,
+            llm_ms=meter.stats.total_ms,
         )
 
     # Event anchor (description + activity/object/source). Used from the start when the
@@ -364,7 +384,14 @@ def investigate_alert(
         )
         audit.log(execution_id, "anomaly_detected", rule="repeated_injection", detections=total_detections)
 
-    logger.info("[%s] done: grounded=%s, %d citations", execution_id, verdict.grounded, len(citations))
+    logger.info(
+        "[%s] done: grounded=%s, %d citations; LLM calls=%d, total_ms=%.0f",
+        execution_id,
+        verdict.grounded,
+        len(citations),
+        meter.stats.calls,
+        meter.stats.total_ms,
+    )
     audit.log(
         execution_id,
         "completed",
@@ -373,6 +400,7 @@ def investigate_alert(
         flagged=flagged_total,
         citations=len(citations),
         actions=len(actions),
+        llm_calls=meter.stats.calls,
     )
 
     return InvestigationResult(
@@ -386,6 +414,8 @@ def investigate_alert(
         execution_id=execution_id,
         actions=actions,
         closure=closure,
+        llm_calls=meter.stats.calls,
+        llm_ms=meter.stats.total_ms,
     )
 
 

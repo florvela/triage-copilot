@@ -20,6 +20,17 @@ The system is designed to spend compute only where it adds value.
 - **Re-ranking depth:** retrieve a wider set (`top_retrieve`) but only re-rank down to `top_final`,
   keeping the LLM context small.
 
+## Per-run instrumentation
+
+The orchestrator wraps the shared LLM client in `MeteredLLM` (`llm/metering.py`), so every run
+counts its LLM calls and accumulated latency. The totals are logged at the end of the run
+(`[exec] done: ... LLM calls=N, total_ms=...`), written to the audit `completed` event
+(`llm_calls`) and returned on `InvestigationResult` (`llm_calls`, `llm_ms`). A full run with
+retrieval makes ≈ 5 LLM calls (planner + report + judge + remediator + closure); without retrieval
+≈ 4 (the investigator/judge pass is skipped). Token counts are backend-dependent and not tracked
+uniformly (the native Ollama backend does not expose them), so only call count and wall-clock
+latency are instrumented.
+
 ## Latency, by stage
 
 Measure with the CLI (step 5 of the local testing guide) or the API. The dominant costs are:
