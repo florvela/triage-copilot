@@ -1,4 +1,10 @@
-from app.adapters.local.mcp_server import scan_description, validate_registry
+from app.adapters.local.mcp_server import (
+    describe_server,
+    list_prompts,
+    list_resources,
+    scan_description,
+    validate_registry,
+)
 from app.adapters.local.mock_tools import build_default_registry
 from triage_copilot.investigation.tools import Tool, ToolRegistry
 
@@ -43,6 +49,29 @@ def test_schemas_are_json_schema_objects():
 
 def test_default_tool_descriptions_are_clean():
     assert validate_registry(build_default_registry()) == {}
+
+
+def test_server_exposes_tools_resources_and_prompts(tmp_path):
+    (tmp_path / "runbook_x.md").write_text("---\ndocumento: X\n---\n# Steps\nrotate keys", encoding="utf-8")
+    described = describe_server(corpus_dir=tmp_path)
+    assert set(described) == {"tools", "resources", "prompts"}
+    assert described["tools"]  # remediation / search tools
+    assert described["resources"][0]["uri"].startswith("corpus://")
+    assert described["resources"][0]["mime_type"] == "text/markdown"
+    assert {p["name"] for p in described["prompts"]} >= {"investigate_siem_alert"}
+
+
+def test_resources_reference_real_corpus_docs():
+    # The real corpus is read-only knowledge exposed as MCP resources.
+    resources = list_resources("corpus")
+    assert resources
+    assert all(r["uri"].startswith("corpus://") for r in resources)
+    assert all(r["description"] for r in resources)
+
+
+def test_prompts_have_name_and_template():
+    for prompt in list_prompts():
+        assert prompt["name"] and prompt["description"] and "{" in prompt["template"]
 
 
 def test_poisoned_description_is_detected():

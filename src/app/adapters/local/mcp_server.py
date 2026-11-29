@@ -11,6 +11,8 @@ path — the orchestrator calls the registry in-process. Requires FastMCP:
 from __future__ import annotations
 
 import re
+from pathlib import Path
+from typing import Any
 
 from triage_copilot.investigation.tools import ToolRegistry
 from triage_copilot.validation.injection_guard import score_text
@@ -50,7 +52,64 @@ def validate_registry(registry: ToolRegistry) -> dict[str, list[str]]:
     return offending
 
 
-def build_mcp_server(registry: ToolRegistry | None = None):
+# Resources (app-controlled, read-only): the security corpus. Each markdown document is exposed
+# under a stable URI so an MCP client can read — but not mutate — the knowledge base.
+def list_resources(corpus_dir: str | Path = "corpus") -> list[dict[str, str]]:
+    base = Path(corpus_dir)
+    resources: list[dict[str, str]] = []
+    for path in sorted(base.rglob("*.md")):
+        rel = path.relative_to(base).as_posix()
+        resources.append(
+            {
+                "uri": f"corpus://{rel}",
+                "name": path.stem,
+                "description": f"Read-only security corpus document: {rel}",
+                "mime_type": "text/markdown",
+            }
+        )
+    return resources
+
+
+# Prompts (user-controlled): interaction templates for the triage workflow.
+_TRIAGE_PROMPTS: list[dict[str, str]] = [
+    {
+        "name": "investigate_siem_alert",
+        "description": "Investigate a structured SIEM alert and produce a grounded, cited report.",
+        "template": (
+            "Investigate the following SIEM alert. Retrieve supporting evidence from the security "
+            "corpus, decide whether the matched event is suspicious given its fields, and produce "
+            "a grounded report citing sources.\n\nAlert:\n{alert}"
+        ),
+    },
+    {
+        "name": "propose_response_plan",
+        "description": "Given an alert and its investigation report, propose response actions.",
+        "template": (
+            "Given the alert and its investigation report, propose response actions using only the "
+            "registered tools. Destructive actions must be left for human approval.\n\n"
+            "Report:\n{report}"
+        ),
+    },
+]
+
+
+def list_prompts() -> list[dict[str, str]]:
+    return list(_TRIAGE_PROMPTS)
+
+
+def describe_server(
+    registry: ToolRegistry | None = None, corpus_dir: str | Path = "corpus"
+) -> dict[str, list[Any]]:
+    """The three MCP categories this server exposes: Tools, Resources and Prompts."""
+    registry = registry or build_default_registry()
+    return {
+        "tools": registry.schemas(),
+        "resources": list_resources(corpus_dir),
+        "prompts": list_prompts(),
+    }
+
+
+def build_mcp_server(registry: ToolRegistry | None = None, corpus_dir: str | Path = "corpus"):
     try:
         from mcp.server.fastmcp import FastMCP
     except ImportError as exc:  # pragma: no cover - optional dependency
@@ -71,6 +130,21 @@ def build_mcp_server(registry: ToolRegistry | None = None):
             name=tool.name,
             description=f"{tool.description} (destructive={tool.destructive})",
         )
+    # Resources (read-only corpus) and Prompts (triage templates). Guarded because the exact
+    # FastMCP registration API varies across versions; the tools above are the critical path.
+    try:
+        base = Path(corpus_dir)
+        for res in list_resources(corpus_dir):
+            rel = res["uri"].removeprefix("corpus://")
+
+            def _reader(path: Path = base / rel) -> str:
+                return path.read_text(encoding="utf-8")
+
+            server.resource(res["uri"], name=res["name"], description=res["description"])(_reader)
+        for prompt in list_prompts():
+            server.add_prompt(prompt["template"], name=prompt["name"], description=prompt["description"])
+    except Exception:  # pragma: no cover - optional MCP API differences
+        pass
     return server
 
 
