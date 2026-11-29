@@ -123,4 +123,5 @@ A malformed alert (missing field, oversized text) returns HTTP 422 with the vali
 ## Where things are written
 
 - `logs/security.jsonl` — audit events (gitignored). Deleted safely between runs.
+- `logs/app.log` — the run trace (same per-module logging as the console, no color), gitignored.
 - Model weights — cached by Hugging Face outside the repo.

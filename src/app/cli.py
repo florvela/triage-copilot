@@ -28,9 +28,8 @@ def main() -> None:
     args = parser.parse_args()
 
     level = logging.WARNING if args.quiet else logging.DEBUG if args.verbose else logging.INFO
-    configure_logging(level)
-
     settings = get_settings()
+    configure_logging(level, settings.log_dir)
     alert = validate_alert(json.loads(Path(args.alert).read_text(encoding="utf-8"))).model_dump()
 
     logger.info("loading knowledge base (embeddings index)...")
