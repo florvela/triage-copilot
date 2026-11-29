@@ -24,7 +24,7 @@ def build_store(
     chunks = chunk_sections(sections, cfg.chunking.max_tokens, cfg.chunking.overlap)
     return RagStore(
         chunks={c.id: c for c in chunks},
-        bm25=BM25Index(chunks),
+        bm25=BM25Index(chunks, cache_dir=cache_dir),
         dense=DenseIndex(chunks, cfg.embedding.model_name, cache_dir=cache_dir),
     )
 
