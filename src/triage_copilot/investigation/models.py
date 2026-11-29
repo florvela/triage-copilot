@@ -11,6 +11,22 @@ class Section:
 
 
 @dataclass
+class ReActStep:
+    """One reason → act → observe step of an agent.
+
+    Each agent is, under the hood, a ReAct loop: it reasons (``thought``), acts on the
+    environment (``action`` — a retrieval query, a grounding check, a proposed tool call) and
+    reads back the result (``observation``). Collecting these makes the run traceable even though
+    the local reasoning model keeps its chain-of-thought implicit.
+    """
+
+    agent: str
+    thought: str
+    action: str
+    observation: str
+
+
+@dataclass
 class Chunk:
     id: str
     text: str

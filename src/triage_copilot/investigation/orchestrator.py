@@ -14,6 +14,7 @@ from triage_copilot.agents.remediator import Remediator
 from triage_copilot.config import PipelineConfig
 from triage_copilot.validation.grounding import enforce_grounding
 from triage_copilot.investigation.approval import ActionOutcome, Approver, run_with_approval
+from triage_copilot.investigation.models import ReActStep
 from triage_copilot.validation.injection_guard import InjectionGuard, matched_spans
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
@@ -46,6 +47,30 @@ class InvestigationResult:
     closure: str = ""
     llm_calls: int = 0
     llm_ms: float = 0.0
+    react_trace: list[ReActStep] = field(default_factory=list)
+
+
+def _investigator_step(question: str, tecnicas: list[str] | None, n_chunks: int, top_score: float) -> ReActStep:
+    """Build the ReAct step for one investigator subquestion (reason → retrieve → observe)."""
+    return ReActStep(
+        agent="investigator",
+        thought=question,
+        action=f"rag_search(tecnicas={tecnicas or None})",
+        observation=f"{n_chunks} chunks, top_score={top_score:.3f}",
+    )
+
+
+def _remediator_steps(actions: list[ActionOutcome]) -> list[ReActStep]:
+    """ReAct steps for the remediator: each proposed tool call and how the guardrail disposed it."""
+    return [
+        ReActStep(
+            agent="remediator",
+            thought=action.reason or "select a response action",
+            action=f"{action.tool}({action.args})",
+            observation=f"status={action.status}",
+        )
+        for action in actions
+    ]
 
 
 def _record_flagged(audit: AuditSink, execution_id: str, flagged, phase: str) -> None:
@@ -165,6 +190,7 @@ def investigate_alert(
     # Count LLM calls and latency for this run: every agent shares this wrapped client.
     meter = MeteredLLM(llm)
     llm = meter
+    trace: list[ReActStep] = []
     planner = Planner(llm)
     investigator = Investigator(store, reranker, cfg, guard)
     judge = Judge(llm)
@@ -208,6 +234,14 @@ def investigate_alert(
         subquestions=len(plan.subquestions),
         tecnicas=plan.tecnicas,
     )
+    trace.append(
+        ReActStep(
+            agent="planner",
+            thought="decompose the alert into retrieval queries",
+            action="plan",
+            observation=f"{len(plan.subquestions)} subquestions, needs_retrieval={plan.needs_retrieval}",
+        )
+    )
 
     if not plan.needs_retrieval:
         logger.info("[%s] no retrieval needed; writing report (LLM)...", execution_id)
@@ -215,6 +249,7 @@ def investigate_alert(
         if on_report is not None:
             on_report(report, True, "no external knowledge required")
         actions = _remediate(alert, report, llm, tools, approver, audit, execution_id)
+        trace.extend(_remediator_steps(actions))
         closure = _write_closure(llm, alert, report, actions) if tools is not None else ""
         logger.info(
             "[%s] done (no retrieval); LLM calls=%d, total_ms=%.0f",
@@ -243,6 +278,7 @@ def investigate_alert(
             closure=closure,
             llm_calls=meter.stats.calls,
             llm_ms=meter.stats.total_ms,
+            react_trace=trace,
         )
 
     # Event anchor (description + activity/object/source). Used from the start when the
@@ -290,6 +326,7 @@ def investigate_alert(
             _record_flagged(audit, execution_id, evidence.flagged, "investigation")
             flagged_total += len(evidence.flagged)
             collected.extend(evidence.scored)
+            trace.append(_investigator_step(question, tec, len(evidence.scored), evidence.top_score))
         best_score = max((item.score for item in collected), default=0.0)
         _investigator_log.info(
             "[%s] iteration %d: %d chunks collected, best score=%.3f",
@@ -364,6 +401,14 @@ def investigate_alert(
     if not verdict.grounded:
         _judge_log.warning("[%s] grounding check failed: %s", execution_id, verdict.reason)
         audit.log(execution_id, "grounding_failed", reason=verdict.reason)
+    trace.append(
+        ReActStep(
+            agent="judge",
+            thought="check whether the report's facts are supported by the evidence",
+            action="assess_grounding",
+            observation=f"grounded={verdict.grounded}",
+        )
+    )
 
     # Present the report to the analyst BEFORE proposing/approving any action, so the
     # human decides with the report (and its grounding status) in hand.
@@ -371,6 +416,7 @@ def investigate_alert(
         on_report(report, verdict.grounded, verdict.reason)
 
     actions = _remediate(alert, report, llm, tools, approver, audit, execution_id)
+    trace.extend(_remediator_steps(actions))
 
     closure = ""
     if tools is not None:
@@ -416,6 +462,7 @@ def investigate_alert(
         closure=closure,
         llm_calls=meter.stats.calls,
         llm_ms=meter.stats.total_ms,
+        react_trace=trace,
     )
 
 
