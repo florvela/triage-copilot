@@ -101,3 +101,36 @@ Notes:
   small model and reserve a larger model for the report only.
 
 Call count, latency and totals are instrumented per run (see `docs/COST_LATENCY.md`).
+
+## Supervisor pattern and handoffs
+
+The orchestrator (`investigate_alert`) is an explicit **supervisor**: it, not any LLM, decides which
+subagent runs, in what order, and whether a stage is skipped. The subagents are ReAct units (reason
+→ act → observe; see `docs/` note on the ReAct trace). This is the "Supervisor + ReAct" combination
+of the class, realised deterministically rather than through a planning LLM.
+
+- **Communication mode:** today it is **subagent/indirect** — the supervisor holds the state and
+  passes each agent's typed output to the next (plan → evidence → report → verdict → actions). No
+  agent talks to another directly. This keeps every transition auditable at one place.
+- **Supervisor decisions:**
+  - skip retrieval when the planner returns `needs_retrieval = false`;
+  - replan (deterministically) when evidence is below `min_rerank_score`, bounded by
+    `orchestration.max_iterations`;
+  - choose retrieval filters per subquestion (technique / source type);
+  - route every proposed action through the policy gate + human approval before execution.
+
+### Handoff analysis (one candidate)
+
+A **handoff** (direct agent-to-agent communication) could cut an LLM call. The clearest candidate is
+**report → judge**: today the report is drafted in one call and the grounding check is a second,
+separate call. Folding the grounding verdict into the report step as a single structured output
+(`{"report": ..., "grounded": ..., "unsupported": [...]}`) would remove one LLM call per run
+(≈ 5 → ≈ 4).
+
+- **Benefit:** −1 LLM call (~20% fewer calls), lower end-to-end latency.
+- **Cost / why not done yet:** the judge is deliberately an *independent* reviewer of the report;
+  merging the two lets the same generation both write and grade itself, weakening the grounding
+  guarantee. For a security copilot the independent check is worth the extra call, so the handoff is
+  documented as an option, not applied. The per-run call counter (`docs/COST_LATENCY.md`) is the
+  instrument to revisit this trade-off with real numbers.
+
