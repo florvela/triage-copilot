@@ -14,6 +14,7 @@ from triage_copilot.config import PipelineConfig
 from triage_copilot.validation.grounding import enforce_grounding
 from triage_copilot.investigation.approval import ActionOutcome, Approver, run_with_approval
 from triage_copilot.validation.injection_guard import InjectionGuard, matched_spans
+from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
 from triage_copilot.investigation.tools import ToolRegistry
 from triage_copilot.prompts.report import CLOSURE_SYSTEM as _CLOSURE_SYSTEM
@@ -165,7 +166,8 @@ def investigate_alert(
     _guard_log.info("[%s] screening matched_event for prompt injection", execution_id)
     matched_event = alert.get("matched_event", {})
     event_score = guard.score_event(matched_event)
-    if event_score >= cfg.injection_guard.threshold:
+    event_flagged = event_score >= cfg.injection_guard.threshold
+    if event_flagged:
         spans = guard.event_matches(matched_event)
         _guard_log.warning(
             "[%s] injection suspected in matched_event (score=%.2f); triggered by: %s",
@@ -354,6 +356,13 @@ def investigate_alert(
     if tools is not None:
         logger.info("[%s] writing closure note (LLM)...", execution_id)
         closure = _write_closure(llm, alert, report, actions)
+
+    total_detections = flagged_total + (1 if event_flagged else 0)
+    if is_anomalous_injection_rate(total_detections):
+        _guard_log.warning(
+            "[%s] anomaly: %d injection detections in one run", execution_id, total_detections
+        )
+        audit.log(execution_id, "anomaly_detected", rule="repeated_injection", detections=total_detections)
 
     logger.info("[%s] done: grounded=%s, %d citations", execution_id, verdict.grounded, len(citations))
     audit.log(
