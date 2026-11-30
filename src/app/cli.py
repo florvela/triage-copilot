@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 from pathlib import Path
 
 from triage_copilot.llm.client import build_llm
@@ -16,6 +17,7 @@ from app.adapters.local.corpus_loader import load_store
 from app.logging_setup import configure_logging
 from app.adapters.local.mock_tools import build_default_registry
 from app.adapters.local.audit import AuditLog
+from app.adapters.local.mlflow_tracer import build_tracer, log_investigation
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +83,22 @@ def main() -> None:
     print(
         f"\ngrounded={result.grounded} iterations={result.iterations} "
         f"flagged_chunks={result.flagged_chunks} execution_id={result.execution_id}"
+    )
+
+    # Record the run for offline analysis. Degrades to a no-op when MLflow is not installed
+    # (optional dependency), so this never affects a plain run.
+    tracer = build_tracer(enabled=os.getenv("MLFLOW_TRACING", "1") != "0")
+    log_investigation(
+        tracer,
+        result,
+        params={
+            "model": settings.llm.model,
+            "backend": settings.llm.backend,
+            "provider": settings.llm.provider,
+            "top_final": settings.pipeline.retrieval.top_final,
+            "max_iterations": settings.pipeline.orchestration.max_iterations,
+            "alert": Path(args.alert).name,
+        },
     )
 
 
