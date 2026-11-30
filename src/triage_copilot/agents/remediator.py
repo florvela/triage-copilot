@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import dataclass, field
+
+from pydantic import BaseModel, Field
 
 from triage_copilot.llm.client import LLMUnavailable, LocalLLM
 from triage_copilot.investigation.tools import ToolRegistry
@@ -11,10 +12,9 @@ from triage_copilot.prompts.remediator import SYSTEM as _SYSTEM
 logger = logging.getLogger(__name__)
 
 
-@dataclass
-class ProposedAction:
+class ProposedAction(BaseModel):
     tool: str
-    args: dict = field(default_factory=dict)
+    args: dict = Field(default_factory=dict)
     destructive: bool = False
     reason: str = ""
 

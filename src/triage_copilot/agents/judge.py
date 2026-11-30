@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import dataclass
 from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator
@@ -36,8 +35,7 @@ def _is_hedged(claim: str) -> bool:
     return any(marker in text for marker in _HEDGE)
 
 
-@dataclass
-class Verdict:
+class Verdict(BaseModel):
     grounded: bool
     reason: str
     confidence: float = 1.0
@@ -172,7 +170,7 @@ class Judge:
         reason = str(data.get("reason", "")).strip()
         if unsupported:
             reason = (reason + " | unsupported: " + "; ".join(unsupported[:5])).strip(" |")
-        return Verdict(grounded, reason, estimate_confidence(unsupported))
+        return Verdict(grounded=grounded, reason=reason, confidence=estimate_confidence(unsupported))
 
     def classify(
         self, alert: dict, report: str, context: str, citations: list[str] | None = None

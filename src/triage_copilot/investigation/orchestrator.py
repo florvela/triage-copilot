@@ -13,6 +13,7 @@ from triage_copilot.agents.planner import Planner
 from triage_copilot.agents.remediator import Remediator
 from triage_copilot.config import PipelineConfig
 from triage_copilot.validation.grounding import enforce_grounding
+from triage_copilot.validation.moderation import moderate_text
 from triage_copilot.investigation.approval import ActionOutcome, Approver, run_with_approval
 from triage_copilot.investigation.models import ReActStep
 from triage_copilot.validation.injection_guard import InjectionGuard, matched_spans
@@ -146,6 +147,15 @@ def _event_anchor(alert: dict) -> str:
     return " ".join(p for p in parts if p and p != "-").strip()
 
 
+def _moderate(text: str, audit: AuditSink, execution_id: str, surface: str) -> str:
+    """Output-boundary moderation: mask secrets/PII and audit any redaction."""
+    result = moderate_text(text)
+    if result.flagged:
+        _guard_log.warning("[%s] moderated %s output: %s", execution_id, surface, result.categories)
+        audit.log(execution_id, "output_moderated", surface=surface, categories=result.categories)
+    return result.text
+
+
 def _write_report(llm: LocalLLM, alert: dict, context: str) -> str:
     report = llm.generate(_report_prompt(alert, context), system=_REPORT_SYSTEM)
     if not report:
@@ -251,11 +261,13 @@ def investigate_alert(
     if not plan.needs_retrieval:
         logger.info("[%s] no retrieval needed; writing report (LLM)...", execution_id)
         report = _write_report(llm, alert, "")
+        report = _moderate(report, audit, execution_id, "report")
         if on_report is not None:
             on_report(report, True, "no external knowledge required")
         actions = _remediate(alert, report, llm, tools, approver, audit, execution_id)
         trace.extend(_remediator_steps(actions))
         closure = _write_closure(llm, alert, report, actions) if tools is not None else ""
+        closure = _moderate(closure, audit, execution_id, "closure") if closure else closure
         logger.info(
             "[%s] done (no retrieval); LLM calls=%d, total_ms=%.0f",
             execution_id,
@@ -470,6 +482,8 @@ def investigate_alert(
         )
     )
 
+    report = _moderate(report, audit, execution_id, "report")
+
     # Present the report to the analyst BEFORE proposing/approving any action, so the
     # human decides with the report (and its grounding status) in hand.
     if on_report is not None:
@@ -482,6 +496,7 @@ def investigate_alert(
     if tools is not None:
         logger.info("[%s] writing closure note (LLM)...", execution_id)
         closure = _write_closure(llm, alert, report, actions)
+        closure = _moderate(closure, audit, execution_id, "closure") if closure else closure
 
     total_detections = flagged_total + (1 if event_flagged else 0)
     if is_anomalous_injection_rate(total_detections):

@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import dataclass
+
+from pydantic import BaseModel, Field
 
 from triage_copilot.llm.client import LLMUnavailable, LocalLLM
 from triage_copilot.prompts.planner import SYSTEM as _SYSTEM
@@ -10,12 +11,11 @@ from triage_copilot.prompts.planner import SYSTEM as _SYSTEM
 logger = logging.getLogger(__name__)
 
 
-@dataclass
-class Plan:
+class Plan(BaseModel):
     needs_retrieval: bool
-    tecnicas: list[str]
-    subquestions: list[str]
-    remediation: list[str]
+    tecnicas: list[str] = Field(default_factory=list)
+    subquestions: list[str] = Field(default_factory=list)
+    remediation: list[str] = Field(default_factory=list)
 
 
 class Planner:

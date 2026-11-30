@@ -1,17 +1,16 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from typing import Any
 
+from pydantic import BaseModel, ConfigDict, Field
 
-@dataclass
-class Section:
+
+class Section(BaseModel):
     text: str
     metadata: dict[str, Any]
 
 
-@dataclass
-class ReActStep:
+class ReActStep(BaseModel):
     """One reason → act → observe step of an agent.
 
     Each agent is, under the hood, a ReAct loop: it reasons (``thought``), acts on the
@@ -26,12 +25,15 @@ class ReActStep:
     observation: str
 
 
-@dataclass
-class Chunk:
+class Chunk(BaseModel):
+    # Embeddings are plain float lists but may also be set to a numpy array by an
+    # adapter, so allow arbitrary types and skip assignment validation on the hot path.
+    model_config = ConfigDict(arbitrary_types_allowed=True, validate_assignment=False)
+
     id: str
     text: str
     metadata: dict[str, Any]
-    embedding: list[float] | None = field(default=None, repr=False)
+    embedding: Any = Field(default=None, repr=False)
 
     @property
     def doc_id(self) -> str:
