@@ -16,6 +16,7 @@ from triage_copilot.validation.grounding import enforce_grounding
 from triage_copilot.investigation.approval import ActionOutcome, Approver, run_with_approval
 from triage_copilot.investigation.models import ReActStep
 from triage_copilot.validation.injection_guard import InjectionGuard, matched_spans
+from triage_copilot.investigation.budget import Budget
 from triage_copilot.investigation.halting import has_converged
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.policy import decide as policy_decide
@@ -339,6 +340,12 @@ def investigate_alert(
             best_score,
         )
         if any(item.score >= cfg.evidence.min_rerank_score for item in collected):
+            break
+        budget = Budget(cfg.orchestration.max_llm_calls, cfg.orchestration.max_total_ms)
+        budget_reason = budget.exceeded(meter.stats.calls, meter.stats.total_ms)
+        if budget_reason is not None:
+            _investigator_log.info("[%s] halting: %s", execution_id, budget_reason)
+            audit.log(execution_id, "halted", reason="budget", detail=budget_reason, iterations=iteration)
             break
         best_history.append(best_score)
         if has_converged(best_history, cfg.orchestration.min_gain):

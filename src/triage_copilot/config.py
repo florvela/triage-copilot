@@ -36,6 +36,9 @@ class Orchestration(BaseModel):
     # Minimum improvement in best evidence score between iterations; below it the loop
     # has converged (marginal gain) and halts early.
     min_gain: float = 0.02
+    # Per-request budget guardrails (0 = unlimited): cap LLM calls / wall-clock time.
+    max_llm_calls: int = 0
+    max_total_ms: float = 0.0
 
 
 class Eval(BaseModel):
