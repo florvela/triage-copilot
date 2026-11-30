@@ -23,6 +23,13 @@ def _tokens(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", text.lower()))
 
 
+def _front_tecnicas(text: str) -> set[str]:
+    match = re.search(r"^tecnicas:\s*(.*)$", text, flags=re.MULTILINE)
+    if not match:
+        return set()
+    return {t.strip().lower() for t in match.group(1).split(",") if t.strip()}
+
+
 @dataclass
 class MemoryHit:
     investigation_id: str
@@ -53,12 +60,20 @@ class ScratchpadMemory:
         path.write_text(f"---\ntecnicas: {front}\n---\n{summary}\n", encoding="utf-8")
         return path
 
-    def recall(self, user_id: str, query: str, k: int = 3) -> list[MemoryHit]:
+    def recall(
+        self,
+        user_id: str,
+        query: str,
+        k: int = 3,
+        tecnicas: list[str] | None = None,
+        technique_boost: float = 0.25,
+    ) -> list[MemoryHit]:
         self._prune(user_id)
         user_dir = self._user_dir(user_id)
         if not user_dir.exists():
             return []
         q_tokens = _tokens(query)
+        q_tecnicas = {t.strip().lower() for t in (tecnicas or []) if t.strip()}
         hits: list[MemoryHit] = []
         for path in user_dir.glob("*.md"):
             text = path.read_text(encoding="utf-8")
@@ -67,6 +82,11 @@ class ScratchpadMemory:
                 continue
             overlap = len(q_tokens & doc_tokens)
             score = overlap / len(q_tokens | doc_tokens) if (q_tokens or doc_tokens) else 0.0
+            # Technique-aware boost (opt-in): a shared MITRE technique is a strong signal of an
+            # analogous case even when the lexical overlap is weak. Default path (no tecnicas)
+            # leaves the score untouched.
+            shared = q_tecnicas & _front_tecnicas(text) if q_tecnicas else set()
+            score += technique_boost * len(shared)
             if score > 0:
                 hits.append(MemoryHit(path.stem, text.split("---\n", 2)[-1].strip(), score))
         hits.sort(key=lambda h: h.score, reverse=True)

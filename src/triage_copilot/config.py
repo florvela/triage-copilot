@@ -137,6 +137,15 @@ class SessionMemory(BaseModel):
     summarize: bool = True  # compact via the run's LLM; off => deterministic trim
 
 
+class InvestigationMemory(BaseModel):
+    # Evolutionary cross-investigation memory. Default OFF: no prior-case context is injected and
+    # nothing is persisted. When ON, analogous past investigations (by MITRE technique + lexical
+    # similarity) are recalled as advisory context and each closed case is appended to the store.
+    enabled: bool = False
+    k: int = 3
+    technique_boost: float = 0.25
+
+
 class PipelineConfig(BaseModel):
     chunking: Chunking
     embedding: ModelRef
@@ -151,6 +160,7 @@ class PipelineConfig(BaseModel):
     graph: GraphConfig = GraphConfig()
     pii: Pii = Pii()
     session_memory: SessionMemory = SessionMemory()
+    investigation_memory: InvestigationMemory = InvestigationMemory()
 
 
 class LLMSettings(BaseModel):

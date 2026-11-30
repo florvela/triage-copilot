@@ -71,5 +71,10 @@
     "max_context_tokens": 1500,
     "recent_turns": 3,
     "summarize": true
+  },
+  "investigation_memory": {
+    "enabled": false,
+    "k": 3,
+    "technique_boost": 0.25
   }
 }

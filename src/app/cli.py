@@ -17,7 +17,9 @@ from app.adapters.local.corpus_loader import load_store
 from app.logging_setup import configure_logging
 from app.adapters.local.mock_tools import build_default_registry
 from app.adapters.local.audit import AuditLog
+from app.adapters.local.memory_store import ScratchpadMemory
 from app.adapters.local.session_store import build_session_checkpointer
+from triage_copilot.investigation.evolutionary_memory import EvolutionaryMemory
 from app.adapters.local.mlflow_tracer import build_span_provider, build_tracer, log_investigation
 from app.adapters.local.otel_tracer import build_otel_provider
 from triage_copilot.observability import register_provider
@@ -34,6 +36,11 @@ def main() -> None:
         "--session-id",
         default=None,
         help="session/thread id for short-term memory (requires session_memory.enabled)",
+    )
+    parser.add_argument(
+        "--user",
+        default="local-analyst",
+        help="user id for per-user evolutionary memory isolation",
     )
     args = parser.parse_args()
 
@@ -60,9 +67,13 @@ def main() -> None:
     audit = AuditLog(settings.log_dir)
     tools = build_default_registry()
 
-    # Optional session memory (default OFF in config): a checkpointer for short-term continuity
-    # across the turns of one session.
+    # Optional memory layers (both default OFF in config): a session checkpointer for short-term
+    # continuity across turns, and a per-user evolutionary store for cross-investigation recall.
     checkpointer = build_session_checkpointer(settings.pipeline.session_memory, settings.log_dir)
+    memory = None
+    if settings.pipeline.investigation_memory.enabled:
+        scratchpad = ScratchpadMemory(settings.log_dir / "investigation_memory")
+        memory = EvolutionaryMemory(scratchpad, settings.pipeline.investigation_memory)
 
     def show_report(report: str, grounded: bool, reason: str) -> None:
         # Printed before any approval prompt, so the analyst decides with the report in hand.
@@ -89,6 +100,8 @@ def main() -> None:
         on_report=show_report,
         session_id=args.session_id,
         checkpointer=checkpointer,
+        memory=memory,
+        user_id=args.user,
     )
 
     print("\nCitations:")

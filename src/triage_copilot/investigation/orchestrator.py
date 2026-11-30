@@ -29,6 +29,7 @@ from triage_copilot.investigation.plan_ranker import rank_plans
 from triage_copilot.investigation.saga import maybe_compensate
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.incident_response import IncidentResponse, respond, should_trip
+from triage_copilot.investigation.evolutionary_memory import EvolutionaryMemory
 from triage_copilot.investigation.session_memory import (
     SessionCheckpointer,
     load_context as load_session_context,
@@ -283,6 +284,8 @@ def _persist_memories(
     *,
     checkpointer: SessionCheckpointer | None,
     session_id: str | None,
+    memory: EvolutionaryMemory | None,
+    user_id: str | None,
     cfg: PipelineConfig,
     execution_id: str,
     alert: dict,
@@ -292,13 +295,24 @@ def _persist_memories(
     classification: JudgeVerdict | None = None,
     summarizer=None,
 ) -> None:
-    """Persist this run into the opt-in memory layers (session turn)."""
+    """Persist this run into the opt-in memory layers (session turn + evolutionary case)."""
     decision = classification.decision.value if classification is not None else ""
+    confidence = classification.confidence if classification is not None else 0.0
     action_lines = [f"{a.status}: {a.tool} {a.args}" for a in actions]
     gist = " ".join(report.split())[:400]
     content = f"decision={decision or 'n/a'}; actions={'; '.join(action_lines) or 'none'}; {gist}"
     if record_session_turn(checkpointer, session_id, cfg.session_memory, execution_id, content, summarizer):
         audit.log(execution_id, "session_recorded", session_id=session_id)
+    if memory is not None and memory.record_investigation(
+        user_id,
+        execution_id,
+        alert,
+        decision=decision,
+        confidence=confidence,
+        actions=action_lines,
+        gist=gist,
+    ):
+        audit.log(execution_id, "memory_stored", user_id=user_id, techniques=alert.get("mitre_techniques"))
 
 
 def investigate_alert(
@@ -314,6 +328,8 @@ def investigate_alert(
     on_report: ReportCallback | None = None,
     session_id: str | None = None,
     checkpointer: SessionCheckpointer | None = None,
+    memory: EvolutionaryMemory | None = None,
+    user_id: str | None = None,
 ) -> InvestigationResult:
     # Optional LangGraph engine: drives the same agents as an explicit state graph. Falls back
     # to the linear path below with a clear warning when the package is not installed.
@@ -395,14 +411,31 @@ def investigate_alert(
             triangulation=triangulation_risk(matched_event),
         )
 
-    # Short-term session memory (opt-in, advisory context only). Consulted before planning so a
-    # follow-up turn resumes with prior-turn context instead of starting from scratch; the real
+    # Memory layers (both opt-in, advisory context only). Consulted before planning so the agent
+    # can reuse earlier turns / analogous closed cases instead of starting from scratch; the real
     # decision still comes from the evidence retrieved below.
     session_context = load_session_context(checkpointer, session_id, cfg.session_memory)
     if session_context:
         _investigator_log.info("[%s] resuming session %s with prior-turn context", execution_id, session_id)
         audit.log(execution_id, "session_resumed", session_id=session_id)
-    extra_context = _memory_context(session_context, "")
+    recall = memory.recall_similar(user_id, alert) if memory is not None else None
+    if recall and recall.case_ids:
+        _investigator_log.info(
+            "[%s] evolutionary memory: %d analogous case(s): %s",
+            execution_id,
+            len(recall.case_ids),
+            ", ".join(recall.case_ids),
+        )
+        audit.log(execution_id, "memory_recalled", cases=recall.case_ids)
+        trace.append(
+            ReActStep(
+                agent="investigator",
+                thought="check cross-investigation memory for analogous past cases before retrieving",
+                action="memory_recall",
+                observation=f"{len(recall.case_ids)} analogous case(s)",
+            )
+        )
+    extra_context = _memory_context(session_context, recall.context if recall else "")
     if pii_vault is not None and extra_context:
         extra_context = pii_vault.mask_text(extra_context)
 
@@ -468,6 +501,8 @@ def investigate_alert(
         _persist_memories(
             checkpointer=checkpointer,
             session_id=session_id,
+            memory=memory,
+            user_id=user_id,
             cfg=cfg,
             execution_id=execution_id,
             alert=alert,
@@ -841,6 +876,8 @@ def investigate_alert(
     _persist_memories(
         checkpointer=checkpointer,
         session_id=session_id,
+        memory=memory,
+        user_id=user_id,
         cfg=cfg,
         execution_id=execution_id,
         alert=alert,
