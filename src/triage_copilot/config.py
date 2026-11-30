@@ -99,6 +99,13 @@ class Judge(BaseModel):
     # confidence or the evidence coverage falls below these floors.
     min_confidence: float = 0.5
     min_coverage: float = 0.5
+    # Coordination layer: aggregate the rubric criteria (and optional judge-sample jurors) as
+    # votes/scores and abstain when there is no consensus. Default OFF: the decision is exactly
+    # the deterministic one above. When ON it can only push toward inconclusive, never upgrade.
+    voting_enabled: bool = False
+    voting_rule: str = "weighted"  # weighted | majority | both
+    vote_threshold: float = 0.5  # per-criterion pass bar and juror-agreement floor
+    min_aggregate: float = 0.5  # weighted-score consensus floor
 
 
 class PipelineConfig(BaseModel):

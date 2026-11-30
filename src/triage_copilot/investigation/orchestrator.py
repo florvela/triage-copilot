@@ -20,6 +20,7 @@ from triage_copilot.validation.injection_guard import InjectionGuard, matched_sp
 from triage_copilot.investigation.budget import Budget
 from triage_copilot.investigation.executor import run_bounded
 from triage_copilot.investigation.halting import has_converged
+from triage_copilot.investigation.judge_vote import coordinate_decision
 from triage_copilot.investigation.meta_pipeline import cross_verify, metacognition_note
 from triage_copilot.investigation.partial_order import execute_waves
 from triage_copilot.investigation.plan_ranker import rank_plans
@@ -521,6 +522,31 @@ def investigate_alert(
     classification = finalize_decision(
         proposed_verdict, cfg.judge.min_confidence, cfg.judge.min_coverage
     )
+    # Coordination layer (opt-in): aggregate the rubric criteria as votes and abstain when
+    # there is no consensus, capping the response confidence so a split decision cannot
+    # auto-fire a destructive action. Default off => deterministic decision unchanged.
+    remediation_confidence = verdict.confidence
+    if cfg.judge.voting_enabled:
+        coordinated = coordinate_decision(
+            classification,
+            vote_threshold=cfg.judge.vote_threshold,
+            min_aggregate=cfg.judge.min_aggregate,
+            rule=cfg.judge.voting_rule,
+            min_confidence=cfg.judge.min_confidence,
+        )
+        classification = coordinated.verdict
+        _judge_log.info(
+            "[%s] vote aggregation: consensus=%s aggregate=%.2f %d/%d criteria (rule=%s)",
+            execution_id,
+            coordinated.tally.consensus,
+            coordinated.tally.aggregate,
+            coordinated.tally.votes_for,
+            coordinated.tally.votes_total,
+            coordinated.tally.rule,
+        )
+        audit.log(execution_id, "judge_votes", **coordinated.tally.as_record())
+        if not coordinated.tally.consensus:
+            remediation_confidence = min(remediation_confidence, coordinated.effective_confidence)
     _judge_log.info(
         "[%s] rubric: decision=%s (proposed=%s) confidence=%.2f scores=%s",
         execution_id,
@@ -598,7 +624,7 @@ def investigate_alert(
     if on_report is not None:
         on_report(report, verdict.grounded, verdict.reason)
 
-    actions = _remediate(alert, report, llm, tools, approver, audit, execution_id, verdict.confidence)
+    actions = _remediate(alert, report, llm, tools, approver, audit, execution_id, remediation_confidence)
     trace.extend(_remediator_steps(actions))
 
     closure = ""

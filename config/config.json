@@ -43,7 +43,11 @@
   },
   "judge": {
     "min_confidence": 0.5,
-    "min_coverage": 0.5
+    "min_coverage": 0.5,
+    "voting_enabled": false,
+    "voting_rule": "weighted",
+    "vote_threshold": 0.5,
+    "min_aggregate": 0.5
   },
   "graph": {
     "retrieval_enabled": false,
