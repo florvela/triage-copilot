@@ -22,12 +22,34 @@ def _llm_model() -> str:
     return os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 
 
+# Model tiering: a cheap/fast model for query decomposition, a more capable one for
+# judging evidence and writing the grounded report. Concrete model names per tier come
+# from env (e.g. LLM_MODEL_FAST, LLM_MODEL_REASONING) or per-role overrides.
+ROLE_TIERS: dict[str, str] = {
+    "planner": "fast",
+    "investigator": "fast",
+    "judge": "reasoning",
+    "remediator": "reasoning",
+    "report": "reasoning",
+}
+
+
 def _role_models() -> dict[str, str]:
-    """Optional per-role overrides (e.g. a larger model only for the final report)."""
-    roles = ("planner", "judge", "remediator", "report")
+    """Per-role model overrides, resolved for the active provider.
+
+    A role's model is taken from, in order: ``LLM_MODEL_<ROLE>`` (provider-agnostic),
+    the provider-specific ``OLLAMA_MODEL_<ROLE>`` / ``BEDROCK_MODEL_<ROLE>``, or the
+    per-tier default ``LLM_MODEL_<TIER>`` (e.g. ``LLM_MODEL_FAST``). Roles without an
+    override fall back to ``settings.llm.model``.
+    """
+    provider = os.getenv("LLM_PROVIDER", "ollama").upper()
     out: dict[str, str] = {}
-    for role in roles:
-        value = os.getenv(f"BEDROCK_MODEL_{role.upper()}")
+    for role, tier in ROLE_TIERS.items():
+        value = (
+            os.getenv(f"LLM_MODEL_{role.upper()}")
+            or os.getenv(f"{provider}_MODEL_{role.upper()}")
+            or os.getenv(f"LLM_MODEL_{tier.upper()}")
+        )
         if value:
             out[role] = value
     return out
