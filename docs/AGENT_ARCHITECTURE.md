@@ -134,3 +134,39 @@ separate call. Folding the grounding verdict into the report step as a single st
   documented as an option, not applied. The per-run call counter (`docs/COST_LATENCY.md`) is the
   instrument to revisit this trade-off with real numbers.
 
+## Why multi-agent, and the single-agent fallback
+
+The class position is "most problems are solved by a single well-tuned retrieval agent; multi-agent
+is justified when there are well-defined, relatively isolated domains" — so the burden is to justify
+the split, not assume it.
+
+**Justification here (isolated domains):** the four roles own genuinely separate domains with
+different inputs, outputs and *risk profiles* — query decomposition (planner), evidence retrieval
+(investigator), independent grounding judgement (judge) and response planning (remediator). The
+decisive reason is **privilege isolation**: the acting agent (remediator, the only one holding the
+tool registry) is kept structurally apart from the retrieving agent, and the grader (judge) is kept
+independent of the writer. A single agent that both retrieves and acts cannot express that
+separation, which is the core safety property of a security copilot.
+
+**Control axis (Router → Fully Autonomous):** each role sits deliberately low on the axis.
+
+| Agent | Position on the axis | Autonomy granted |
+| --- | --- | --- |
+| Planner | Router-like | picks queries; the orchestrator fixes the flow |
+| Investigator | Agentic RAG | chooses filters and iterates, but no actions |
+| Judge | Router-like | one bounded verdict, no actions |
+| Remediator | lowest (least autonomy) | proposes only; policy gate + HITL dispose |
+
+No role is fully autonomous: the orchestrator (not an LLM) fixes stage order, and destructive
+actions always pass policy-as-code plus human approval. The least-autonomous agent is, by design,
+the only one that can touch destructive capabilities.
+
+**Single-agent (degraded) mode:** the simple path already exists — when the planner returns
+`needs_retrieval = false`, the investigator/judge stages are skipped and the run collapses to a
+near single-agent flow (plan → report → remediate). The criterion for staying single-agent: the
+alert needs **no external evidence** (self-contained, low severity, no corpus lookup) **and no
+destructive response**. As soon as retrieval is needed (grounding requirement) or a destructive
+action is on the table (privilege-isolation requirement), the multi-agent split earns its cost and
+is used. This keeps simple cases cheap without giving up the safety properties on the cases that
+need them.
+
