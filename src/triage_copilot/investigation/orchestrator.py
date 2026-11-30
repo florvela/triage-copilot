@@ -6,7 +6,7 @@ import uuid
 from dataclasses import dataclass, field
 
 from triage_copilot.agents.investigator import Investigator, build_context, format_citation
-from triage_copilot.agents.judge import Judge
+from triage_copilot.agents.judge import Judge, JudgeVerdict
 from triage_copilot.llm.client import LLMUnavailable, LocalLLM
 from triage_copilot.llm.metering import MeteredLLM
 from triage_copilot.agents.planner import Planner
@@ -51,6 +51,7 @@ class InvestigationResult:
     llm_calls: int = 0
     llm_ms: float = 0.0
     react_trace: list[ReActStep] = field(default_factory=list)
+    classification: JudgeVerdict | None = None
 
 
 def _investigator_step(question: str, tecnicas: list[str] | None, n_chunks: int, top_score: float) -> ReActStep:
@@ -428,6 +429,33 @@ def investigate_alert(
         )
     )
 
+    _judge_log.info("[%s] classifying alert against the rubric (LLM judge)...", execution_id)
+    classification = judge.classify(alert, report, context, citations)
+    _judge_log.info(
+        "[%s] rubric: decision=%s confidence=%.2f scores=%s",
+        execution_id,
+        classification.decision.value,
+        classification.confidence,
+        classification.criteria_scores,
+    )
+    audit.log(
+        execution_id,
+        "classified",
+        decision=classification.decision.value,
+        confidence=classification.confidence,
+        criteria_scores=classification.criteria_scores,
+        citations=classification.citations,
+        missing_evidence=classification.missing_evidence,
+    )
+    trace.append(
+        ReActStep(
+            agent="judge",
+            thought="score the evidence against the rubric and propose a triage decision",
+            action="classify",
+            observation=f"decision={classification.decision.value}, confidence={classification.confidence:.2f}",
+        )
+    )
+
     # Present the report to the analyst BEFORE proposing/approving any action, so the
     # human decides with the report (and its grounding status) in hand.
     if on_report is not None:
@@ -481,6 +509,7 @@ def investigate_alert(
         llm_calls=meter.stats.calls,
         llm_ms=meter.stats.total_ms,
         react_trace=trace,
+        classification=classification,
     )
 
 
