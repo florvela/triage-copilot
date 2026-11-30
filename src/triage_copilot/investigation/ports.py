@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
     from triage_copilot.agents.investigator import Evidence
+    from triage_copilot.investigation.sandbox import SandboxResult
 
 
 @runtime_checkable
@@ -69,6 +70,17 @@ class ResultEventSink(Protocol):
     (ticketing, audit, notification) without coupling them to the copilot."""
 
     def publish(self, result: ResultEvent) -> None: ...
+
+
+@runtime_checkable
+class SandboxExecutor(Protocol):
+    """Port for running agent-generated calculations in isolation over already-retrieved data.
+
+    The executor receives only the ``context`` passed to it (never the live data source) and
+    returns a controlled result; isolation and resource limits are the adapter's responsibility.
+    """
+
+    def run(self, code: str, context: dict[str, Any] | None = None) -> "SandboxResult": ...
 
 
 @runtime_checkable

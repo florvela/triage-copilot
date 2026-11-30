@@ -54,6 +54,38 @@ WASM runner) with CPU/memory/IO quotas and a **controlled egress** allow-list, s
 can reach only its target system and cannot exceed its resource budget. The `run` port stays the
 same, so swapping the local timeout wrapper for a container runner changes no agent logic.
 
+## Isolated sandbox for agent-generated calculations
+
+Besides fixed tools, an agent sometimes needs a one-off deterministic calculation over
+*already-retrieved* evidence (count events, correlate extracts, compare lists) that is wrong to
+delegate to the LLM (it hallucinates / costs) and not worth a rigid tool. `SandboxExecutor`
+(`investigation/ports.py`) is the port for this; `ProcessSandbox` / `run_python_sandboxed`
+(`investigation/sandbox.py`) is the local adapter.
+
+**Why strong isolation is mandatory.** Letting an agent run generated code is a large attack
+surface (a real-world breach began in a sandbox). The executor therefore:
+
+- runs the code in a **separate process** launched as `python -I -B -S` — no inherited environment,
+  no `PYTHONPATH`, no user site, no site customizations;
+- exposes a **restricted builtins set only** (pure computation: `sum`, `len`, `sorted`, ...), with
+  **no `__import__`, `open`, `eval`, `exec`, `compile` or `input`**, so the code cannot import
+  `socket`/`os`, read or write files, or reach the network;
+- operates **only on the `context` passed in** — it never receives a handle to the data source;
+- applies **POSIX resource limits** before executing: `RLIMIT_CPU` (CPU-time cut, enforced by the
+  kernel with `SIGXCPU`), `RLIMIT_AS` (address space / memory) and `RLIMIT_FSIZE = 0` (no file
+  writes), plus a **wall-clock `timeout`** on the parent as the backstop for a process that blocks
+  on I/O rather than burning CPU;
+- returns a controlled `SandboxResult` (`ok` / `error` / `aborted`) — a malicious or infinite
+  calculation is cut and surfaced, never propagated.
+
+**Platform limits (documented).** `RLIMIT_CPU` and `RLIMIT_FSIZE` are honoured on both Linux and
+macOS/darwin. `RLIMIT_AS` is reliably enforced on Linux but **not** on macOS, so on darwin the
+memory cap is best-effort and the wall-clock timeout + CPU limit are the effective cuts. The
+restricted builtins block imports at the language level rather than via kernel seccomp; a
+production deployment should still run this inside the ephemeral container / egress allow-list
+described above for defence in depth. Tool outputs from the sandbox are screened by the injection
+guard (`validation/injection_guard.py`) before re-entering the agent context.
+
 ## Verification
 
 `tests/test_human_approval.py` and `tests/test_tool_policy.py` run the full propose → policy gate →
