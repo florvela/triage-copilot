@@ -72,6 +72,47 @@ def build_default_registry() -> ToolRegistry:
             run=lambda args: _simulate("isolate_host", args),
         )
     )
+    # Compensating (recovery) tools used by the saga rollback. They undo a destructive
+    # action and are themselves non-destructive; here they are simulated like the rest.
+    registry.register(
+        Tool(
+            name="enable_credential",
+            description="Re-enable a credential previously disabled, reversing a disable_credential action.",
+            parameters=_object_schema(
+                principal="identity that owns the credential",
+                credential_id="id of the key or credential to re-enable",
+            ),
+            destructive=False,
+            run=lambda args: _simulate("enable_credential", args),
+        )
+    )
+    registry.register(
+        Tool(
+            name="unblock_ip",
+            description="Unblock a source IP previously blocked, reversing a block_ip action.",
+            parameters=_object_schema(ip="source IP address to unblock"),
+            destructive=False,
+            run=lambda args: _simulate("unblock_ip", args),
+        )
+    )
+    registry.register(
+        Tool(
+            name="restore_sessions",
+            description="Restore session access for an identity, reversing a revoke_sessions action.",
+            parameters=_object_schema(principal="identity whose session access to restore"),
+            destructive=False,
+            run=lambda args: _simulate("restore_sessions", args),
+        )
+    )
+    registry.register(
+        Tool(
+            name="release_host",
+            description="Release a host from network isolation, reversing an isolate_host action.",
+            parameters=_object_schema(host_id="identifier of the host to release"),
+            destructive=False,
+            run=lambda args: _simulate("release_host", args),
+        )
+    )
     registry.register(
         Tool(
             name="create_ticket",

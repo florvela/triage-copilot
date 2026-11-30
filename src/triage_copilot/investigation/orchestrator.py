@@ -23,6 +23,7 @@ from triage_copilot.investigation.halting import has_converged
 from triage_copilot.investigation.meta_pipeline import cross_verify, metacognition_note
 from triage_copilot.investigation.partial_order import execute_waves
 from triage_copilot.investigation.plan_ranker import rank_plans
+from triage_copilot.investigation.saga import maybe_compensate
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.policy import decide as policy_decide
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
@@ -704,4 +705,8 @@ def _remediate(
             )
             continue
         gated.append(action)
-    return blocked + run_with_approval(gated, tools, audit, execution_id, approve=approver)
+    applied = run_with_approval(gated, tools, audit, execution_id, approve=approver)
+    # Saga rollback: if an applied action failed after others succeeded, compensate the
+    # succeeded destructive actions in reverse order (simulated). No-op on the happy path.
+    compensations = maybe_compensate(applied, tools, audit, execution_id)
+    return blocked + applied + compensations
