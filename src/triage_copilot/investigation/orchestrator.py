@@ -20,6 +20,7 @@ from triage_copilot.validation.injection_guard import InjectionGuard, matched_sp
 from triage_copilot.investigation.budget import Budget
 from triage_copilot.investigation.executor import run_bounded
 from triage_copilot.investigation.halting import has_converged
+from triage_copilot.investigation.meta_pipeline import cross_verify, metacognition_note
 from triage_copilot.investigation.partial_order import execute_waves
 from triage_copilot.investigation.plan_ranker import rank_plans
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
@@ -540,6 +541,42 @@ def investigate_alert(
             observation=f"decision={classification.decision.value}, confidence={classification.confidence:.2f}",
         )
     )
+
+    # Metacognitive cross-verification (opt-in): re-sample the judge's classification and check
+    # the samples agree, plus scan the report for internal contradictions. The signal is
+    # recorded and surfaced to the analyst; it never overrides the deterministic decision.
+    if cfg.orchestration.cross_verify and cfg.orchestration.verify_samples > 1:
+        samples = [proposed_verdict] + [
+            judge.classify(alert, report, context, citations)
+            for _ in range(cfg.orchestration.verify_samples - 1)
+        ]
+        consistency = cross_verify(samples, report)
+        _judge_log.info(
+            "[%s] self-consistency: majority=%s agreement=%.2f over %d samples%s",
+            execution_id,
+            consistency.decision.value,
+            consistency.agreement,
+            consistency.samples,
+            f", contradictions={consistency.contradictions}" if consistency.contradictions else "",
+        )
+        audit.log(
+            execution_id,
+            "cross_verified",
+            majority=consistency.decision.value,
+            agreement=consistency.agreement,
+            samples=consistency.samples,
+            contradictions=consistency.contradictions,
+        )
+        trace.append(
+            ReActStep(
+                agent="judge",
+                thought="cross-verify the triage decision across independent judge samples",
+                action="self_consistency",
+                observation=f"majority={consistency.decision.value}, agreement={consistency.agreement:.2f}",
+            )
+        )
+        if not consistency.consistent:
+            report = report + "\n\n" + metacognition_note(consistency)
 
     report = _moderate(report, audit, execution_id, "report")
 

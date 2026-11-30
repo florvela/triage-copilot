@@ -49,6 +49,11 @@ class Orchestration(BaseModel):
     # Tree-of-Thoughts planning: generate this many candidate plans and keep the best by
     # external ranking. 1 = generate a single plan (current behaviour).
     plan_candidates: int = 1
+    # Metacognitive cross-verification: sample the judge's classification ``verify_samples``
+    # times and record a self-consistency signal (majority decision, agreement, contradictions).
+    # Default OFF; the deterministic decision layer stays the authority.
+    cross_verify: bool = False
+    verify_samples: int = 3
 
 
 class QueryTransform(BaseModel):
