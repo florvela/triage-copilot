@@ -39,6 +39,10 @@ class Orchestration(BaseModel):
     # Per-request budget guardrails (0 = unlimited): cap LLM calls / wall-clock time.
     max_llm_calls: int = 0
     max_total_ms: float = 0.0
+    # Run the investigator's subquestions concurrently (bounded by ``max_workers``). Default
+    # OFF: the loop runs sequentially exactly as before.
+    parallel_subquestions: bool = False
+    max_workers: int = 4
 
 
 class QueryTransform(BaseModel):

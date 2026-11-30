@@ -18,6 +18,7 @@ from triage_copilot.investigation.approval import ActionOutcome, Approver, run_w
 from triage_copilot.investigation.models import ReActStep
 from triage_copilot.validation.injection_guard import InjectionGuard, matched_spans
 from triage_copilot.investigation.budget import Budget
+from triage_copilot.investigation.executor import run_bounded
 from triage_copilot.investigation.halting import has_converged
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.policy import decide as policy_decide
@@ -65,6 +66,36 @@ def _investigator_step(question: str, tecnicas: list[str] | None, n_chunks: int,
         action=f"rag_search(tecnicas={tecnicas or None})",
         observation=f"{n_chunks} chunks, top_score={top_score:.3f}",
     )
+
+
+def _investigate_subquestion(investigator, question: str, tec, anchor: str, anchor_from_start: bool):
+    """Run one subquestion through the RAG, with the event-anchor fallback. Returns (query, Evidence)."""
+    query = f"{question} {anchor}".strip() if (anchor_from_start and anchor) else question
+    evidence = investigator.investigate(query, tecnicas=tec)
+    if not evidence.scored and tec and anchor:
+        # Technique filter excluded everything (e.g. technique not in corpus): fall back to an
+        # unfiltered, event-anchored search.
+        anchored = f"{question} {anchor}".strip()
+        evidence = investigator.investigate(anchored, tecnicas=None)
+    return query, evidence
+
+
+def _run_subquestions(investigator, plan, anchor: str, anchor_from_start: bool, cfg: PipelineConfig):
+    """Investigate every subquestion, returning (query, Evidence) aligned to plan.subquestions.
+
+    Concurrency is opt-in via config and never changes the ordering: whether the subquestions
+    run sequentially or on the bounded executor, result ``i`` always belongs to
+    ``plan.subquestions[i]`` so the downstream aggregation stays deterministic.
+    """
+    tec = plan.tecnicas or None
+
+    def worker(question: str):
+        return _investigate_subquestion(investigator, question, tec, anchor, anchor_from_start)
+
+    orch = cfg.orchestration
+    if orch.parallel_subquestions and len(plan.subquestions) > 1:
+        return run_bounded(plan.subquestions, worker, orch.max_workers)
+    return [worker(question) for question in plan.subquestions]
 
 
 def _remediator_steps(actions: list[ActionOutcome]) -> list[ReActStep]:
@@ -335,17 +366,10 @@ def investigate_alert(
             cfg.orchestration.max_iterations,
             len(plan.subquestions),
         )
-        for question in plan.subquestions:
-            tec = plan.tecnicas or None
-            query = f"{question} {anchor}".strip() if (anchor_from_start and anchor) else question
+        tec = plan.tecnicas or None
+        results = _run_subquestions(investigator, plan, anchor, anchor_from_start, cfg)
+        for question, (query, evidence) in zip(plan.subquestions, results):
             _investigator_log.info("[%s]   query: %r (filter tecnicas=%s)", execution_id, query, tec)
-            evidence = investigator.investigate(query, tecnicas=tec)
-            if not evidence.scored and tec and anchor:
-                # Technique filter excluded everything (e.g. technique not in corpus):
-                # fall back to an unfiltered, event-anchored search.
-                anchored = f"{question} {anchor}".strip()
-                _investigator_log.info("[%s]   no hits with filter; retrying anchored: %r", execution_id, anchored)
-                evidence = investigator.investigate(anchored, tecnicas=None)
             _investigator_log.info(
                 "[%s]   -> %d chunks, top score=%.3f%s",
                 execution_id,
