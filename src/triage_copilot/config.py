@@ -55,6 +55,20 @@ class QueryTransform(BaseModel):
         return self.rewrite or self.decompose or self.hyde
 
 
+class GraphConfig(BaseModel):
+    # Knowledge-graph / GraphRAG settings. ``retrieval_enabled`` defaults OFF: with it off the
+    # hybrid retriever behaves exactly as before (no graph branch in the RRF fusion).
+    retrieval_enabled: bool = False
+    hops: int = 1
+    top: int = 20
+    seed_from_mitre: bool = True
+    # Extraction chunk size in words (T03), independent of the retriever's chunking.
+    chunk_size: int = 1200
+    reflection_iterations: int = 0
+    community_seed: int = 42
+    summary_max_tokens: int = 800
+
+
 class Eval(BaseModel):
     ks: list[int]
 
@@ -78,6 +92,7 @@ class PipelineConfig(BaseModel):
     eval: Eval
     judge: Judge = Judge()
     query_transform: QueryTransform = QueryTransform()
+    graph: GraphConfig = GraphConfig()
 
 
 class LLMSettings(BaseModel):
