@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -81,6 +82,60 @@ def build_tracer(
     except ImportError:
         logger.info("mlflow not installed; tracing disabled (install requirements-mlflow.txt to enable)")
         return NoOpTracer()
+
+
+class MLflowSpanProvider:
+    """Span provider that records per-agent/per-stage spans as an MLflow trace.
+
+    Implements the :class:`triage_copilot.observability.SpanProvider` protocol using MLflow's
+    fluent tracing API (``mlflow.start_span``). Spans group under one navigable trace in the local
+    MLflow UI, so a single investigation shows planner/investigator/judge/remediator timings.
+    """
+
+    def __init__(self, mlflow) -> None:
+        self._mlflow = mlflow
+
+    @contextmanager
+    def span(self, name: str, attributes: dict[str, Any]):
+        with self._mlflow.start_span(name=name) as span:
+            if attributes:
+                try:
+                    span.set_attributes({k: v for k, v in attributes.items()})
+                except Exception:  # pragma: no cover - attribute typing is best-effort
+                    span.set_attributes({k: str(v) for k, v in attributes.items()})
+            yield
+
+
+def build_span_provider(
+    enabled: bool = True,
+    tracking_uri: str = "file:./mlruns",
+    experiment: str = "secops-rag-copilot",
+    autolog: bool = True,
+):
+    """Return an :class:`MLflowSpanProvider` if MLflow is installed and enabled, else ``None``.
+
+    Configures the local file store and experiment before any flow event (so spans attach to the
+    right experiment), and enables ``mlflow.autolog`` when available so framework calls are
+    captured automatically alongside the explicit agent spans.
+    """
+    if not enabled:
+        return None
+    try:
+        import mlflow
+    except ImportError:
+        logger.info("mlflow not installed; spans disabled (install requirements-mlflow.txt to enable)")
+        return None
+    mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_experiment(experiment)
+    if autolog:
+        try:
+            mlflow.autolog(log_traces=True, silent=True)
+        except Exception as exc:  # pragma: no cover - autolog is best-effort
+            logger.debug("mlflow.autolog unavailable: %s", exc)
+    if not hasattr(mlflow, "start_span"):
+        logger.info("installed mlflow lacks tracing (start_span); agent spans disabled")
+        return None
+    return MLflowSpanProvider(mlflow)
 
 
 def agent_traces(result) -> list[dict]:
