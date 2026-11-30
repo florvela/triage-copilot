@@ -23,6 +23,7 @@
     "max_tokens_segment": 512
   },
   "orchestration": {
+    "engine": "linear",
     "max_iterations": 2,
     "parallel_subquestions": false,
     "max_workers": 4,

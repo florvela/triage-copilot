@@ -32,6 +32,11 @@ class InjectionGuard(BaseModel):
 
 
 class Orchestration(BaseModel):
+    # Orchestration engine: "linear" runs the synchronous in-process orchestrator (default,
+    # unchanged behaviour); "langgraph" drives the same agents as a LangGraph state graph
+    # (optional dependency, see requirements-langgraph.txt). Falls back to "linear" with a
+    # clear warning when LangGraph is not installed.
+    engine: str = "linear"
     max_iterations: int
     # Minimum improvement in best evidence score between iterations; below it the loop
     # has converged (marginal gain) and halts early.

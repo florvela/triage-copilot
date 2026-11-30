@@ -232,6 +232,18 @@ def investigate_alert(
     approver: Approver | None = None,
     on_report: ReportCallback | None = None,
 ) -> InvestigationResult:
+    # Optional LangGraph engine: drives the same agents as an explicit state graph. Falls back
+    # to the linear path below with a clear warning when the package is not installed.
+    if cfg.orchestration.engine == "langgraph":
+        from triage_copilot.investigation.graph import LangGraphUnavailable, run_graph_investigation
+
+        try:
+            return run_graph_investigation(
+                alert, store, reranker, llm, cfg, guard, audit, tools, approver, on_report
+            )
+        except LangGraphUnavailable as exc:
+            logger.warning("%s; falling back to the linear engine", exc)
+
     execution_id = uuid.uuid4().hex[:12]
     logger.info(
         "[%s] investigating alert severity=%s mitre=%s",
