@@ -35,10 +35,35 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="triage-copilot", lifespan=lifespan)
 
 
+def _dependency_status(state: dict) -> dict[str, bool]:
+    """Readiness of each critical dependency, loaded once at startup (warm).
+
+    The model, indices and tools are loaded in ``lifespan`` and reused across requests
+    (never per request), so ``/health`` can confirm each is present before serving.
+    """
+    store = state.get("store")
+    return {
+        "index": bool(store and getattr(store, "chunks", None)),
+        "reranker": state.get("reranker") is not None,
+        "llm": state.get("llm") is not None,
+        "guard": state.get("guard") is not None,
+        "tools": state.get("tools") is not None,
+    }
+
+
 @app.get("/health")
 def health() -> dict:
+    deps = _dependency_status(_state)
     store = _state.get("store")
-    return {"status": "ok", "chunks": len(store.chunks) if store else 0}
+    ready = all(deps.values())
+    body = {
+        "status": "ok" if ready else "unavailable",
+        "dependencies": deps,
+        "chunks": len(store.chunks) if store else 0,
+    }
+    if not ready:
+        raise HTTPException(status_code=503, detail=body)
+    return body
 
 
 @app.post("/investigate")

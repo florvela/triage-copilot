@@ -99,6 +99,10 @@ python -m app.cli fixtures/alerts/mfa_console_signin_injection.json
 uvicorn app.api.main:app --reload
 ```
 
+`--reload` is for development only. The model, indices and tools are loaded **once** at
+startup (`lifespan`) and reused across requests (warm load) — never reloaded per request,
+which would add a model-load latency to every call.
+
 In another terminal:
 
 ```bash
@@ -109,7 +113,10 @@ curl -s -X POST localhost:8000/investigate \
   -d @fixtures/alerts/mfa_console_signin.json | python -m json.tool
 ```
 
-A malformed alert (missing field, oversized text) returns HTTP 422 with the validation errors.
+`/health` reports the readiness of each critical dependency (`index`, `reranker`, `llm`,
+`guard`, `tools`) and returns HTTP 503 until all are loaded, so it is a reliable pre-flight
+check before serving alerts. A malformed alert (missing field, oversized text) returns
+HTTP 422 with the validation errors.
 
 ## What runs offline vs. needs setup
 
