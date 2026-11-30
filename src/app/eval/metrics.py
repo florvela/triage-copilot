@@ -39,3 +39,25 @@ def mrr(retrieved: Sequence[str], relevant: set[str]) -> float:
         if doc in relevant:
             return 1.0 / rank
     return 0.0
+
+
+def percentile(values: Sequence[float], p: float) -> float:
+    """Linear-interpolated p-th percentile (p in [0, 100]) of ``values``."""
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return ordered[0]
+    rank = (p / 100.0) * (len(ordered) - 1)
+    low = int(rank)
+    high = min(low + 1, len(ordered) - 1)
+    frac = rank - low
+    return ordered[low] + (ordered[high] - ordered[low]) * frac
+
+
+def latency_summary(values: Sequence[float], ps: Sequence[int] = (50, 95, 99)) -> dict[str, float]:
+    """P50/P95/P99 (and count/total) over a set of latencies, for a run report."""
+    summary = {f"p{p}": percentile(values, p) for p in ps}
+    summary["count"] = float(len(values))
+    summary["total"] = float(sum(values))
+    return summary
