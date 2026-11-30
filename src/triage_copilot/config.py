@@ -46,6 +46,9 @@ class Orchestration(BaseModel):
     # Partial-order planning (POP): schedule subquestions in dependency waves and run each
     # wave concurrently. Default OFF; with no declared dependencies this is a single wave.
     partial_order: bool = False
+    # Tree-of-Thoughts planning: generate this many candidate plans and keep the best by
+    # external ranking. 1 = generate a single plan (current behaviour).
+    plan_candidates: int = 1
 
 
 class QueryTransform(BaseModel):

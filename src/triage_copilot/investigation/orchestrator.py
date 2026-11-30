@@ -21,6 +21,7 @@ from triage_copilot.investigation.budget import Budget
 from triage_copilot.investigation.executor import run_bounded
 from triage_copilot.investigation.halting import has_converged
 from triage_copilot.investigation.partial_order import execute_waves
+from triage_copilot.investigation.plan_ranker import rank_plans
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.policy import decide as policy_decide
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
@@ -277,7 +278,26 @@ def investigate_alert(
         )
 
     _planner_log.info("[%s] planning (LLM)...", execution_id)
-    plan = planner.plan(alert)
+    if cfg.orchestration.plan_candidates > 1:
+        candidates = planner.plan_candidates(alert, cfg.orchestration.plan_candidates)
+        ranked = rank_plans(candidates, alert)
+        plan = ranked[0].plan
+        _planner_log.info(
+            "[%s] ranked %d candidate plans; best score=%.3f scores=%s",
+            execution_id,
+            len(candidates),
+            ranked[0].score,
+            ranked[0].scores,
+        )
+        audit.log(
+            execution_id,
+            "plans_ranked",
+            candidates=len(candidates),
+            best_score=ranked[0].score,
+            scores=[r.score for r in ranked],
+        )
+    else:
+        plan = planner.plan(alert)
     _planner_log.info(
         "[%s] plan ready: %d subquestions, needs_retrieval=%s",
         execution_id,

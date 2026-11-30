@@ -26,7 +26,8 @@
     "max_iterations": 2,
     "parallel_subquestions": false,
     "max_workers": 4,
-    "partial_order": false
+    "partial_order": false,
+    "plan_candidates": 1
   },
   "eval": {
     "ks": [5, 10]
