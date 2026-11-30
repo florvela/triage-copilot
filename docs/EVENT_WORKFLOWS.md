@@ -36,8 +36,37 @@ file dropped / changed            scheduler loop (cron / timer)
   **skips re-encoding unchanged chunks** — `rag/dense_index.py` caches embeddings keyed by a
   fingerprint of `(model_name, chunks)` under `.cache/`, so only changed content is re-embedded.
 
+## Message-broker ingestion (ports + swappable backend)
+
+For a fully decoupled, broker-style ingestion the alert flow is modelled as events behind two
+ports in `investigation/ports.py`:
+
+- `AlertEventSource` — `poll()` pulls available `AlertEvent`s, `ack()` marks one done (at-least-once).
+- `ResultEventSink` — `publish()` emits the `ResultEvent` (report, grounding, actions taken) for
+  downstream systems (ticketing, audit, notification) with no coupling to the copilot.
+
+```
+alert events ──► AlertEventSource.poll() ──► investigate_alert() ──► ResultEventSink.publish()
+                        │ ack() after a clean publish                     │
+                 (file queue / Kafka / RabbitMQ)                   (outbox / topic)
+```
+
+Local adapters in `app/adapters/local/event_broker.py`:
+
+- `InProcBroker` — an in-process FIFO implementing both ports (tests, single-process embedding).
+- `FileAlertSource` / `FileResultSink` — a folder queue: drop alert JSON files into an inbox,
+  each is acked by moving it to `inbox/processed/`, each result is written to the outbox.
+
+`consume(source, sink, handler, ...)` is the broker-agnostic loop: it investigates each alert,
+publishes the result, and acks **only after** a clean publish, so a crash replays un-acked alerts.
+Swapping to Kafka/RabbitMQ means replacing the two adapters; the loop and the domain are untouched.
+
+```
+python -m app.adapters.local.event_broker --inbox queue/inbox --outbox queue/outbox --once
+```
+
 ## Status
 
-The trigger primitive and incremental-reindex cache are implemented and tested. Wiring a long-running
-watcher process (the scheduler loop that calls the CLI per new file) is deployment glue left as
-follow-up; the primitive above is what it would call.
+The trigger primitive and incremental-reindex cache are implemented and tested, and the broker
+ports above ship with in-process and file-queue adapters plus a consumer loop. A production broker
+(Kafka/RabbitMQ) is a drop-in adapter behind the same ports.
