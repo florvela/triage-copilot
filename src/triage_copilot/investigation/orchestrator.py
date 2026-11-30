@@ -398,15 +398,16 @@ def investigate_alert(
 
     _judge_log.info("[%s] checking grounding (LLM judge)...", execution_id)
     verdict = enforce_grounding(report, context, judge)
+    _judge_log.info("[%s] grounding: grounded=%s confidence=%.2f", execution_id, verdict.grounded, verdict.confidence)
     if not verdict.grounded:
         _judge_log.warning("[%s] grounding check failed: %s", execution_id, verdict.reason)
-        audit.log(execution_id, "grounding_failed", reason=verdict.reason)
+        audit.log(execution_id, "grounding_failed", reason=verdict.reason, confidence=verdict.confidence)
     trace.append(
         ReActStep(
             agent="judge",
             thought="check whether the report's facts are supported by the evidence",
             action="assess_grounding",
-            observation=f"grounded={verdict.grounded}",
+            observation=f"grounded={verdict.grounded}, confidence={verdict.confidence:.2f}",
         )
     )
 

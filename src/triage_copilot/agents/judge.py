@@ -36,6 +36,17 @@ def _is_hedged(claim: str) -> bool:
 class Verdict:
     grounded: bool
     reason: str
+    confidence: float = 1.0
+
+
+def estimate_confidence(unsupported: list[str]) -> float:
+    """Cheap calibrated self-critique signal for the grounding verdict.
+
+    Fully grounded evidence scores 1.0; each unsupported factual claim lowers confidence,
+    so a report resting on several unsupported facts falls below any reasonable threshold
+    and can be sent back to reinvestigate instead of emitted as-is.
+    """
+    return round(max(0.0, 1.0 - 0.25 * len(unsupported)), 3)
 
 
 class Judge:
@@ -66,7 +77,7 @@ class Judge:
         reason = str(data.get("reason", "")).strip()
         if unsupported:
             reason = (reason + " | unsupported: " + "; ".join(unsupported[:5])).strip(" |")
-        return Verdict(grounded, reason)
+        return Verdict(grounded, reason, estimate_confidence(unsupported))
 
     def _prompt(self, report: str, context: str) -> str:
         return (

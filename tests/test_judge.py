@@ -1,4 +1,4 @@
-from triage_copilot.agents.judge import Judge
+from triage_copilot.agents.judge import Judge, estimate_confidence
 
 
 class StubLLM:
@@ -47,3 +47,15 @@ def test_mixed_keeps_only_factual():
         "reason": "x",
     }
     assert _verdict(data).grounded is False
+
+
+def test_confidence_full_when_grounded():
+    verdict = _verdict({"grounded": True, "unsupported": [], "reason": "ok"})
+    assert verdict.confidence == 1.0
+
+
+def test_confidence_drops_with_unsupported_facts():
+    assert estimate_confidence([]) == 1.0
+    assert estimate_confidence(["a", "b"]) == 0.5
+    verdict = _verdict({"grounded": False, "unsupported": ["The account is compromised."], "reason": "x"})
+    assert verdict.confidence < 1.0
