@@ -30,6 +30,8 @@ langchain = [
 ]
 dev = [
     "pytest==8.3.4",
+    # Property-based testing (optional; tests/test_properties.py skips if absent).
+    "hypothesis>=6.100,<7",
 ]
 
 [project.scripts]

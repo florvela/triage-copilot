@@ -51,8 +51,35 @@ def summarize(log_dir: str | Path) -> dict[str, Any]:
     }
 
 
+def replay_run(log_dir: str | Path, execution_id: str):
+    """Reconstruct one investigation from the recorded events (event-sourced replay)."""
+    from triage_copilot.investigation.replay import replay
+
+    return replay(execution_id, read_events(log_dir))
+
+
 def main() -> None:
-    log_dir = sys.argv[1] if len(sys.argv) > 1 else "logs"
+    args = sys.argv[1:]
+    # `audit_report --replay <execution_id> [LOG_DIR]` reconstructs a single run from the log.
+    if args and args[0] == "--replay":
+        execution_id = args[1]
+        log_dir = args[2] if len(args) > 2 else "logs"
+        run = replay_run(log_dir, execution_id)
+        print(f"replay {run.execution_id}  ({len(run.events)} events)")
+        print(f"  plan:           {run.plan}")
+        print(f"  evidence:       {run.evidence}")
+        print(f"  classification: {run.classification}")
+        print(f"  grounding:      {run.grounding}")
+        print(f"  actions:        {run.actions}")
+        print(f"  guardrails:     {len(run.guardrails)} fired")
+        print(f"  halts:          {run.halts}")
+        print(f"  completed:      {run.completed}")
+        print("  timeline:")
+        for ts, summary in run.timeline:
+            print(f"    {ts}  {summary}")
+        return
+
+    log_dir = args[0] if args else "logs"
     report = summarize(log_dir)
     print(f"runs: {report['runs']}  total_events: {report['total_events']}")
     print("by category:")

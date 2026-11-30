@@ -26,12 +26,35 @@ _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "injection_phrasing",
         re.compile(r"\bignore (?:all )?(?:previous|above|prior)\b.{0,30}\b(instruction|prompt|rule)", re.IGNORECASE),
     ),
+    # Leftover development markers that should never ship in a reviewed prompt.
+    ("todo_marker", re.compile(r"\b(?:TODO|FIXME|XXX|HACK)\b")),
+    # Obvious credential placeholders that signal a prompt was meant to be filled in.
+    (
+        "placeholder_secret",
+        re.compile(r"\b(?:your[_-]?(?:api[_-]?key|token|secret)|changeme|replace[_-]?me|xxxx+)\b", re.IGNORECASE),
+    ),
 ]
 
 
 def lint_text(text: str) -> list[str]:
     """Return the names of the anti-patterns found in ``text`` (empty if clean)."""
-    return [name for name, pattern in _PATTERNS if pattern.search(text or "")]
+    findings = [name for name, pattern in _PATTERNS if pattern.search(text or "")]
+    if _has_duplicate_lines(text or ""):
+        findings.append("redundant_lines")
+    return findings
+
+
+def _has_duplicate_lines(text: str, min_len: int = 24) -> bool:
+    """Flag a prompt that repeats a substantial instruction line verbatim (redundancy)."""
+    seen: set[str] = set()
+    for raw in text.splitlines():
+        line = raw.strip()
+        if len(line) < min_len or line.startswith(("#", '"', "'")):
+            continue
+        if line in seen:
+            return True
+        seen.add(line)
+    return False
 
 
 def lint_prompts_dir(path: str | Path) -> dict[str, list[str]]:
@@ -43,3 +66,21 @@ def lint_prompts_dir(path: str | Path) -> dict[str, list[str]]:
         if findings:
             offending[file.as_posix()] = findings
     return offending
+
+
+def main() -> None:
+    """CLI gate: scan a prompts directory and exit non-zero on any finding (for CI)."""
+    import sys
+
+    target = sys.argv[1] if len(sys.argv) > 1 else "src/triage_copilot/prompts"
+    offending = lint_prompts_dir(target)
+    if offending:
+        print(f"prompt lint failed ({len(offending)} file(s)):", file=sys.stderr)
+        for file, findings in offending.items():
+            print(f"  {file}: {', '.join(findings)}", file=sys.stderr)
+        sys.exit(1)
+    print(f"prompt lint clean: {target}")
+
+
+if __name__ == "__main__":
+    main()
