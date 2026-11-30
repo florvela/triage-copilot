@@ -17,6 +17,7 @@ from triage_copilot.investigation.approval import ActionOutcome, Approver, run_w
 from triage_copilot.investigation.models import ReActStep
 from triage_copilot.validation.injection_guard import InjectionGuard, matched_spans
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
+from triage_copilot.investigation.policy import decide as policy_decide
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
 from triage_copilot.investigation.tools import ToolRegistry
 from triage_copilot.prompts.report import CLOSURE_SYSTEM as _CLOSURE_SYSTEM
@@ -416,7 +417,7 @@ def investigate_alert(
     if on_report is not None:
         on_report(report, verdict.grounded, verdict.reason)
 
-    actions = _remediate(alert, report, llm, tools, approver, audit, execution_id)
+    actions = _remediate(alert, report, llm, tools, approver, audit, execution_id, verdict.confidence)
     trace.extend(_remediator_steps(actions))
 
     closure = ""
@@ -475,18 +476,50 @@ def _remediate(
     approver: Approver | None,
     audit: AuditSink,
     execution_id: str,
+    confidence: float = 1.0,
 ) -> list[ActionOutcome]:
-    """Propose a response plan (Remediator) and run it through the approval guardrail."""
+    """Propose a response plan (Remediator), gate it by policy, then run approval.
+
+    The policy gate (policy-as-code) decides per action: ``auto`` (non-destructive),
+    ``human`` (destructive, enough confidence to reach approval) or ``block`` (destructive
+    under too-low confidence for the alert severity). Blocked actions never reach the
+    human-in-the-loop guardrail.
+    """
     if tools is None:
         return []
     _remediator_log.info("[%s] proposing response actions (Remediator, LLM)...", execution_id)
     proposed = Remediator(llm, tools).propose(alert, report)
+    severity = str(alert.get("severity", ""))
+    gated: list = []
+    blocked: list[ActionOutcome] = []
     for action in proposed:
+        decision = policy_decide(severity, action.destructive, confidence)
         _remediator_log.info(
-            "[%s]   proposed: %s %s (destructive=%s)",
+            "[%s]   proposed: %s %s (destructive=%s) -> policy=%s",
             execution_id,
             action.tool,
             action.args,
             action.destructive,
+            decision,
         )
-    return run_with_approval(proposed, tools, audit, execution_id, approve=approver)
+        if decision == "block":
+            audit.log(
+                execution_id,
+                "action_blocked_by_policy",
+                tool=action.tool,
+                args=action.args,
+                severity=severity,
+                confidence=confidence,
+            )
+            blocked.append(
+                ActionOutcome(
+                    tool=action.tool,
+                    args=action.args,
+                    destructive=action.destructive,
+                    status="blocked",
+                    reason=f"policy block: confidence {confidence:.2f} too low for severity {severity}",
+                )
+            )
+            continue
+        gated.append(action)
+    return blocked + run_with_approval(gated, tools, audit, execution_id, approve=approver)
