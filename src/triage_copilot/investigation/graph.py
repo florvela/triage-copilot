@@ -27,6 +27,7 @@ from triage_copilot.investigation.budget import Budget
 from triage_copilot.investigation.halting import has_converged
 from triage_copilot.investigation.models import ReActStep
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
+from triage_copilot.investigation.statechart import NODE_FOR_PHASE, Phase, validate_graph_nodes
 from triage_copilot.investigation.tools import ToolRegistry
 from triage_copilot.llm.client import LocalLLM
 from triage_copilot.llm.metering import MeteredLLM
@@ -40,12 +41,12 @@ logger = logging.getLogger(__name__)
 _investigator_log = logging.getLogger("triage_copilot.agents.investigator")
 _judge_log = logging.getLogger("triage_copilot.agents.judge")
 
-# Graph node names. Kept as named constants so the wiring reads as the agent flow; T12 maps
-# these 1:1 to the statechart phases.
-NODE_PLANNER = "planner"
-NODE_INVESTIGATOR = "investigator"
-NODE_JUDGE = "judge"
-NODE_REMEDIATOR = "remediator"
+# Graph node names come from the statechart (one node per graph-driving phase), so the
+# executable graph and the state model stay in lockstep.
+NODE_PLANNER = NODE_FOR_PHASE[Phase.PLANNING.value]
+NODE_INVESTIGATOR = NODE_FOR_PHASE[Phase.INVESTIGATION.value]
+NODE_JUDGE = NODE_FOR_PHASE[Phase.JUDGEMENT.value]
+NODE_REMEDIATOR = NODE_FOR_PHASE[Phase.REMEDIATION.value]
 
 
 class LangGraphUnavailable(RuntimeError):
@@ -303,6 +304,8 @@ def build_investigation_graph(deps: dict):
     graph.add_node(NODE_INVESTIGATOR, _investigator_node(deps))
     graph.add_node(NODE_JUDGE, _judge_node(deps))
     graph.add_node(NODE_REMEDIATOR, _remediator_node(deps))
+    # Fail loudly if the graph nodes and the statechart's phases ever drift apart.
+    validate_graph_nodes([NODE_PLANNER, NODE_INVESTIGATOR, NODE_JUDGE, NODE_REMEDIATOR])
 
     graph.add_edge(START, NODE_PLANNER)
     graph.add_edge(NODE_PLANNER, NODE_INVESTIGATOR)
