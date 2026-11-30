@@ -43,3 +43,16 @@ def allowed_ids(
 def version_rank(version: str) -> float:
     match = _VERSION_NUM.search(version or "")
     return float(match.group(1)) if match else 0.0
+
+
+def break_ties_by_version(ranked: list[tuple[Chunk, float]]) -> list[tuple[Chunk, float]]:
+    """Re-sort scored chunks by score, breaking exact ties toward the newer version.
+
+    Relevance score stays the primary key; among equivalent chunks the more recent
+    version/vigencia wins, so an outdated runbook is not surfaced as current.
+    """
+    return sorted(
+        ranked,
+        key=lambda pair: (pair[1], version_rank(pair[0].metadata.get("version", ""))),
+        reverse=True,
+    )

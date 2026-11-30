@@ -74,6 +74,10 @@ def parse_document(path: Path) -> list[Section]:
                     "seccion": heading,
                     "pagina": page,
                     "version": front.get("version", ""),
+                    # Document validity/generation dates from the front-matter, kept
+                    # separate from the file's mtime (which is never used for freshness).
+                    "created_date": front.get("created_date", ""),
+                    "valid_until": front.get("valid_until", ""),
                     "fuente": front.get("fuente", ""),
                     "tecnicas": front.get("tecnicas", []),
                 },

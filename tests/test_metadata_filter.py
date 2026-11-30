@@ -1,5 +1,10 @@
 from triage_copilot.investigation.models import Chunk
-from triage_copilot.rag.metadata_filter import allowed_ids, infer_tecnicas, version_rank
+from triage_copilot.rag.metadata_filter import (
+    allowed_ids,
+    break_ties_by_version,
+    infer_tecnicas,
+    version_rank,
+)
 
 
 def _chunk(cid: str, tecnicas: list[str], fuente: str) -> Chunk:
@@ -40,3 +45,14 @@ def test_version_rank():
     assert version_rank("ATT&CK v15") == 15.0
     assert version_rank("2.1") == 2.1
     assert version_rank("final") == 0.0
+
+
+def test_break_ties_prefers_newer_version():
+    old = Chunk(id="old", text="x", metadata={"doc_id": "old", "version": "1.0"})
+    new = Chunk(id="new", text="x", metadata={"doc_id": "new", "version": "3.0"})
+    # Equal relevance score: the newer version must come first.
+    ranked = break_ties_by_version([(old, 0.5), (new, 0.5)])
+    assert [c.id for c, _ in ranked] == ["new", "old"]
+    # A higher score still wins regardless of version.
+    ranked = break_ties_by_version([(new, 0.4), (old, 0.9)])
+    assert [c.id for c, _ in ranked] == ["old", "new"]

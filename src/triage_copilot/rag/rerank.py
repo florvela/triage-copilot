@@ -5,6 +5,7 @@ from collections import defaultdict
 from sentence_transformers import CrossEncoder
 
 from triage_copilot.investigation.models import Chunk
+from triage_copilot.rag.metadata_filter import break_ties_by_version
 
 
 class Reranker:
@@ -22,9 +23,7 @@ class Reranker:
             return []
 
         scores = self._model.predict([(query, chunk.text) for chunk in chunks])
-        ranked = sorted(
-            zip(chunks, scores), key=lambda pair: float(pair[1]), reverse=True
-        )
+        ranked = break_ties_by_version([(chunk, float(score)) for chunk, score in zip(chunks, scores)])
 
         selected: list[tuple[Chunk, float]] = []
         per_doc: dict[str, int] = defaultdict(int)
