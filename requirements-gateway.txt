@@ -1,0 +1,12 @@
+# Optional: LiteLLM as a single access layer to LLM providers (set LLM_BACKEND=litellm).
+# NOT required for the app or tests — the base project runs on the native Ollama backend.
+# Install with:  pip install -r requirements-gateway.txt
+#
+# By default LiteLLM routes to the local Ollama daemon (ollama/<model>), so there is no
+# API key and no network egress. Point it at a local LiteLLM proxy with LITELLM_GATEWAY_URL
+# to centralise virtual keys, budgets, rate limiting and fallbacks (see docs).
+#
+# Recent LiteLLM (>=1.111) requires pydantic>=2.11, newer than the base pin (pydantic==2.10.3);
+# install this file into a separate env, or bump pydantic, when enabling the gateway. The adapter
+# imports lazily and falls back to the native backend, so the base install is never affected.
+litellm>=1.40,<2.0

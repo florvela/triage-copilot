@@ -62,6 +62,15 @@ def _make_client(backend: str, settings, model: str) -> LLMClient:
         from triage_copilot.llm.langchain_client import LangChainLLM
 
         return LangChainLLM(settings.llm.base_url, model)
+    if backend == "litellm":
+        from triage_copilot.llm.litellm_client import LiteLLMClient
+
+        return LiteLLMClient(
+            settings.llm.base_url,
+            model,
+            gateway_url=getattr(settings.llm, "gateway_url", None),
+            api_key=getattr(settings.llm, "gateway_key", None),
+        )
     return LocalLLM(settings.llm.base_url, model)
 
 
@@ -118,7 +127,13 @@ def build_llm(settings, role: str | None = None) -> LLMClient:
         return _maybe_cache(settings, _build_bedrock(settings, model))
 
     preferred = settings.llm.backend.lower()
-    order = ["langchain", "native"] if preferred == "langchain" else ["native", "langchain"]
+
+    if preferred == "langchain":
+        order = ["langchain", "native"]
+    elif preferred == "litellm":
+        order = ["litellm", "native"]
+    else:
+        order = ["native", "langchain"]
 
     errors: list[str] = []
     for backend in order:
