@@ -17,6 +17,7 @@ from triage_copilot.validation.moderation import moderate_text
 from triage_copilot.investigation.approval import ActionOutcome, Approver, run_with_approval
 from triage_copilot.investigation.models import ReActStep
 from triage_copilot.validation.injection_guard import InjectionGuard, matched_spans
+from triage_copilot.validation.pii import PiiVault, anonymize_alert, triangulation_risk
 from triage_copilot.investigation.budget import Budget
 from triage_copilot.investigation.executor import run_bounded
 from triage_copilot.investigation.halting import has_converged
@@ -306,11 +307,33 @@ def investigate_alert(
             matches=spans,
         )
 
+    # PII boundary (opt-in): the LLM-facing agents work on an anonymized view of the alert so
+    # identifiers never reach the generative model in the clear. Retrieval and the injection
+    # screen above keep using the real event. Default OFF => llm_alert is the alert itself.
+    pii_vault = PiiVault() if cfg.pii.enabled else None
+    llm_alert = (
+        anonymize_alert(alert, pii_vault, minimize=cfg.pii.minimize) if pii_vault else alert
+    )
+    if pii_vault is not None and pii_vault.count:
+        _guard_log.info(
+            "[%s] anonymized %d PII values before the LLM: %s",
+            execution_id,
+            pii_vault.count,
+            pii_vault.categories(),
+        )
+        audit.log(
+            execution_id,
+            "pii_masked",
+            count=pii_vault.count,
+            categories=pii_vault.categories(),
+            triangulation=triangulation_risk(matched_event),
+        )
+
     _planner_log.info("[%s] planning (LLM)...", execution_id)
     with start_span("agent.planner", candidates=cfg.orchestration.plan_candidates):
         if cfg.orchestration.plan_candidates > 1:
-            candidates = planner.plan_candidates(alert, cfg.orchestration.plan_candidates)
-            ranked = rank_plans(candidates, alert)
+            candidates = planner.plan_candidates(llm_alert, cfg.orchestration.plan_candidates)
+            ranked = rank_plans(candidates, llm_alert)
             plan = ranked[0].plan
             _planner_log.info(
                 "[%s] ranked %d candidate plans; best score=%.3f scores=%s",
@@ -327,7 +350,7 @@ def investigate_alert(
                 scores=[r.score for r in ranked],
             )
         else:
-            plan = planner.plan(alert)
+            plan = planner.plan(llm_alert)
     _planner_log.info(
         "[%s] plan ready: %d subquestions, needs_retrieval=%s",
         execution_id,
@@ -356,14 +379,14 @@ def investigate_alert(
 
     if not plan.needs_retrieval:
         logger.info("[%s] no retrieval needed; writing report (LLM)...", execution_id)
-        report = _write_report(llm, alert, "")
+        report = _write_report(llm, llm_alert, "")
         report = _moderate(report, audit, execution_id, "report")
         if on_report is not None:
             on_report(report, True, "no external knowledge required")
         with start_span("agent.remediator", stage="no_retrieval"):
-            actions = _remediate(alert, report, llm, tools, approver, audit, execution_id)
+            actions = _remediate(llm_alert, report, llm, tools, approver, audit, execution_id, vault=pii_vault)
         trace.extend(_remediator_steps(actions))
-        closure = _write_closure(llm, alert, report, actions) if tools is not None else ""
+        closure = _write_closure(llm, llm_alert, report, actions) if tools is not None else ""
         closure = _moderate(closure, audit, execution_id, "closure") if closure else closure
         logger.info(
             "[%s] done (no retrieval); LLM calls=%d, total_ms=%.0f",
@@ -407,7 +430,7 @@ def investigate_alert(
     # specialist/tool by an affinity/cost bid and record the awards. Retrieval still runs
     # through the single investigator; this is the hook for a real multi-agent split later.
     if cfg.orchestration.contract_net and plan.subquestions:
-        awards = assign_subquestions(plan.subquestions, alert)
+        awards = assign_subquestions(plan.subquestions, llm_alert)
         for award in awards:
             _planner_log.info(
                 "[%s]   subtask %d -> %s (bid=%.3f)",
@@ -523,6 +546,8 @@ def investigate_alert(
         reverse=True,
     )
     context = build_context(best)
+    if pii_vault is not None:
+        context = pii_vault.mask_text(context)
     citations = [format_citation(item.chunk) for item in best]
     audit.log(
         execution_id,
@@ -538,7 +563,7 @@ def investigate_alert(
         len(best_remediation),
     )
 
-    report = _write_report(llm, alert, context)
+    report = _write_report(llm, llm_alert, context)
 
     _judge_log.info("[%s] checking grounding (LLM judge)...", execution_id)
     with start_span("agent.judge", stage="grounding"):
@@ -558,7 +583,7 @@ def investigate_alert(
 
     _judge_log.info("[%s] classifying alert against the rubric (LLM judge)...", execution_id)
     with start_span("agent.judge", stage="classify"):
-        proposed_verdict = judge.classify(alert, report, context, citations)
+        proposed_verdict = judge.classify(llm_alert, report, context, citations)
     # Deterministic abstention policy: the code, not the LLM, makes the final call.
     classification = finalize_decision(
         proposed_verdict, cfg.judge.min_confidence, cfg.judge.min_coverage
@@ -627,7 +652,7 @@ def investigate_alert(
     # recorded and surfaced to the analyst; it never overrides the deterministic decision.
     if cfg.orchestration.cross_verify and cfg.orchestration.verify_samples > 1:
         samples = [proposed_verdict] + [
-            judge.classify(alert, report, context, citations)
+            judge.classify(llm_alert, report, context, citations)
             for _ in range(cfg.orchestration.verify_samples - 1)
         ]
         consistency = cross_verify(samples, report)
@@ -692,11 +717,13 @@ def investigate_alert(
         actions = []
     else:
         with start_span("agent.remediator", confidence=remediation_confidence):
-            actions = _remediate(alert, report, llm, tools, approver, audit, execution_id, remediation_confidence)
+            actions = _remediate(
+                llm_alert, report, llm, tools, approver, audit, execution_id, remediation_confidence, vault=pii_vault
+            )
         trace.extend(_remediator_steps(actions))
         if tools is not None:
             logger.info("[%s] writing closure note (LLM)...", execution_id)
-            closure = _write_closure(llm, alert, report, actions)
+            closure = _write_closure(llm, llm_alert, report, actions)
             closure = _moderate(closure, audit, execution_id, "closure") if closure else closure
 
     if is_anomalous_injection_rate(total_detections):
@@ -752,6 +779,7 @@ def _remediate(
     audit: AuditSink,
     execution_id: str,
     confidence: float = 1.0,
+    vault: PiiVault | None = None,
 ) -> list[ActionOutcome]:
     """Propose a response plan (Remediator), gate it by policy, then run approval.
 
@@ -797,7 +825,8 @@ def _remediate(
             )
             continue
         gated.append(action)
-    applied = run_with_approval(gated, tools, audit, execution_id, approve=approver)
+    resolve = vault.resolve_args if vault is not None else None
+    applied = run_with_approval(gated, tools, audit, execution_id, approve=approver, resolve=resolve)
     # Saga rollback: if an applied action failed after others succeeded, compensate the
     # succeeded destructive actions in reverse order (simulated). No-op on the happy path.
     compensations = maybe_compensate(applied, tools, audit, execution_id)

@@ -62,7 +62,11 @@ def run_with_approval(
     audit: AuditSink,
     execution_id: str,
     approve: Approver | None = None,
+    resolve: Callable[[dict], dict] | None = None,
 ) -> list[ActionOutcome]:
+    """Run approved actions. ``resolve`` (optional) reconstructs real identifiers from
+    reference tokens just before execution, so the LLM and the audit trail only ever see the
+    tokens while the tool runs on the real value (LLM02 PII handling)."""
     outcomes: list[ActionOutcome] = []
     for action in actions:
         tool = registry.get(action.tool)
@@ -93,7 +97,8 @@ def run_with_approval(
                 outcomes.append(_outcome(action, tool.destructive, "skipped"))
                 continue
 
-        result = run_tool_sandboxed(tool, action.args)
+        exec_args = resolve(action.args) if resolve is not None else action.args
+        result = run_tool_sandboxed(tool, exec_args)
         logger.info(
             "[%s] action executed: %s %s (destructive=%s)",
             execution_id,

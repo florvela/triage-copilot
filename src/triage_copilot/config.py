@@ -116,6 +116,15 @@ class Judge(BaseModel):
     min_aggregate: float = 0.5  # weighted-score consensus floor
 
 
+class Pii(BaseModel):
+    # LLM02 anonymization at the LLM boundary. Default OFF: the alert/event/context reach the
+    # generative LLM exactly as before. When ON, PII is pseudonymized behind reference tokens
+    # and the real value is resolved only at the action boundary. ``minimize`` additionally
+    # drops empty/placeholder fields to reduce triangulation risk.
+    enabled: bool = False
+    minimize: bool = False
+
+
 class PipelineConfig(BaseModel):
     chunking: Chunking
     embedding: ModelRef
@@ -128,6 +137,7 @@ class PipelineConfig(BaseModel):
     judge: Judge = Judge()
     query_transform: QueryTransform = QueryTransform()
     graph: GraphConfig = GraphConfig()
+    pii: Pii = Pii()
 
 
 class LLMSettings(BaseModel):

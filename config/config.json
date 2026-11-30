@@ -51,6 +51,10 @@
     "vote_threshold": 0.5,
     "min_aggregate": 0.5
   },
+  "pii": {
+    "enabled": false,
+    "minimize": false
+  },
   "graph": {
     "retrieval_enabled": false,
     "hops": 1,
