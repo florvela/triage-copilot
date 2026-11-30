@@ -14,7 +14,11 @@ from triage_copilot.rag.indexing import build_reranker
 from app.adapters.local.corpus_loader import load_store
 from app.adapters.local.mock_tools import build_default_registry
 from app.adapters.local.audit import AuditLog
+from app.adapters.local.otel_tracer import build_otel_provider
 from app.api.rate_limit import install_rate_limit
+from triage_copilot.observability import register_provider
+
+import os
 
 _state: dict = {}
 
@@ -22,6 +26,10 @@ _state: dict = {}
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
+    # Trace each investigation per agent via OpenTelemetry (optional, no-op when absent).
+    register_provider(
+        build_otel_provider(enabled=os.getenv("OTEL_TRACING", "0") not in ("0", "", "false", "False"))
+    )
     _state["settings"] = settings
     _state["store"] = load_store(settings)
     _state["reranker"] = build_reranker(settings)

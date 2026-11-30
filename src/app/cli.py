@@ -18,6 +18,8 @@ from app.logging_setup import configure_logging
 from app.adapters.local.mock_tools import build_default_registry
 from app.adapters.local.audit import AuditLog
 from app.adapters.local.mlflow_tracer import build_tracer, log_investigation
+from app.adapters.local.otel_tracer import build_otel_provider
+from triage_copilot.observability import register_provider
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +34,13 @@ def main() -> None:
     level = logging.WARNING if args.quiet else logging.DEBUG if args.verbose else logging.INFO
     settings = get_settings()
     configure_logging(level, settings.log_dir)
+
+    # Register the OpenTelemetry span provider before any flow event, so each agent stage is
+    # traced. Optional and local (console exporter by default, opt-in via OTEL_TRACING); a no-op
+    # when OpenTelemetry is absent.
+    register_provider(
+        build_otel_provider(enabled=os.getenv("OTEL_TRACING", "0") not in ("0", "", "false", "False"))
+    )
     alert = validate_alert(json.loads(Path(args.alert).read_text(encoding="utf-8"))).model_dump()
 
     logger.info("loading knowledge base (embeddings index)...")

@@ -27,6 +27,7 @@ from triage_copilot.investigation.partial_order import execute_waves
 from triage_copilot.investigation.plan_ranker import rank_plans
 from triage_copilot.investigation.saga import maybe_compensate
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
+from triage_copilot.observability import start_span
 from triage_copilot.investigation.policy import decide as policy_decide
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
 from triage_copilot.investigation.tools import ToolRegistry
@@ -99,11 +100,16 @@ def _run_subquestions(investigator, plan, anchor: str, anchor_from_start: bool, 
         return _investigate_subquestion(investigator, question, tec, anchor, anchor_from_start)
 
     orch = cfg.orchestration
-    if orch.partial_order:
-        return execute_waves(plan.subquestions, worker, plan.dependencies or None, orch.max_workers)
-    if orch.parallel_subquestions and len(plan.subquestions) > 1:
-        return run_bounded(plan.subquestions, worker, orch.max_workers)
-    return [worker(question) for question in plan.subquestions]
+    with start_span(
+        "agent.investigator",
+        subquestions=len(plan.subquestions),
+        tecnicas=",".join(plan.tecnicas or []),
+    ):
+        if orch.partial_order:
+            return execute_waves(plan.subquestions, worker, plan.dependencies or None, orch.max_workers)
+        if orch.parallel_subquestions and len(plan.subquestions) > 1:
+            return run_bounded(plan.subquestions, worker, orch.max_workers)
+        return [worker(question) for question in plan.subquestions]
 
 
 def _remediator_steps(actions: list[ActionOutcome]) -> list[ReActStep]:
@@ -294,26 +300,27 @@ def investigate_alert(
         )
 
     _planner_log.info("[%s] planning (LLM)...", execution_id)
-    if cfg.orchestration.plan_candidates > 1:
-        candidates = planner.plan_candidates(alert, cfg.orchestration.plan_candidates)
-        ranked = rank_plans(candidates, alert)
-        plan = ranked[0].plan
-        _planner_log.info(
-            "[%s] ranked %d candidate plans; best score=%.3f scores=%s",
-            execution_id,
-            len(candidates),
-            ranked[0].score,
-            ranked[0].scores,
-        )
-        audit.log(
-            execution_id,
-            "plans_ranked",
-            candidates=len(candidates),
-            best_score=ranked[0].score,
-            scores=[r.score for r in ranked],
-        )
-    else:
-        plan = planner.plan(alert)
+    with start_span("agent.planner", candidates=cfg.orchestration.plan_candidates):
+        if cfg.orchestration.plan_candidates > 1:
+            candidates = planner.plan_candidates(alert, cfg.orchestration.plan_candidates)
+            ranked = rank_plans(candidates, alert)
+            plan = ranked[0].plan
+            _planner_log.info(
+                "[%s] ranked %d candidate plans; best score=%.3f scores=%s",
+                execution_id,
+                len(candidates),
+                ranked[0].score,
+                ranked[0].scores,
+            )
+            audit.log(
+                execution_id,
+                "plans_ranked",
+                candidates=len(candidates),
+                best_score=ranked[0].score,
+                scores=[r.score for r in ranked],
+            )
+        else:
+            plan = planner.plan(alert)
     _planner_log.info(
         "[%s] plan ready: %d subquestions, needs_retrieval=%s",
         execution_id,
@@ -346,7 +353,8 @@ def investigate_alert(
         report = _moderate(report, audit, execution_id, "report")
         if on_report is not None:
             on_report(report, True, "no external knowledge required")
-        actions = _remediate(alert, report, llm, tools, approver, audit, execution_id)
+        with start_span("agent.remediator", stage="no_retrieval"):
+            actions = _remediate(alert, report, llm, tools, approver, audit, execution_id)
         trace.extend(_remediator_steps(actions))
         closure = _write_closure(llm, alert, report, actions) if tools is not None else ""
         closure = _moderate(closure, audit, execution_id, "closure") if closure else closure
@@ -526,7 +534,8 @@ def investigate_alert(
     report = _write_report(llm, alert, context)
 
     _judge_log.info("[%s] checking grounding (LLM judge)...", execution_id)
-    verdict = enforce_grounding(report, context, judge)
+    with start_span("agent.judge", stage="grounding"):
+        verdict = enforce_grounding(report, context, judge)
     _judge_log.info("[%s] grounding: grounded=%s confidence=%.2f", execution_id, verdict.grounded, verdict.confidence)
     if not verdict.grounded:
         _judge_log.warning("[%s] grounding check failed: %s", execution_id, verdict.reason)
@@ -541,7 +550,8 @@ def investigate_alert(
     )
 
     _judge_log.info("[%s] classifying alert against the rubric (LLM judge)...", execution_id)
-    proposed_verdict = judge.classify(alert, report, context, citations)
+    with start_span("agent.judge", stage="classify"):
+        proposed_verdict = judge.classify(alert, report, context, citations)
     # Deterministic abstention policy: the code, not the LLM, makes the final call.
     classification = finalize_decision(
         proposed_verdict, cfg.judge.min_confidence, cfg.judge.min_coverage
@@ -648,7 +658,8 @@ def investigate_alert(
     if on_report is not None:
         on_report(report, verdict.grounded, verdict.reason)
 
-    actions = _remediate(alert, report, llm, tools, approver, audit, execution_id, remediation_confidence)
+    with start_span("agent.remediator", confidence=remediation_confidence):
+        actions = _remediate(alert, report, llm, tools, approver, audit, execution_id, remediation_confidence)
     trace.extend(_remediator_steps(actions))
 
     closure = ""
