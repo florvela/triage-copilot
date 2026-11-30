@@ -125,6 +125,18 @@ class Pii(BaseModel):
     minimize: bool = False
 
 
+class SessionMemory(BaseModel):
+    # Short-term (per-session) memory with a checkpointer. Default OFF: without a session id and
+    # this flag the pipeline stays single-shot. When ON, each turn of a session (``thread_id``)
+    # is persisted and its context is carried into later turns, compacted (summary), not truncated,
+    # once it approaches ``max_context_tokens``.
+    enabled: bool = False
+    backend: str = "file"  # memory | file | sqlite
+    max_context_tokens: int = 1500
+    recent_turns: int = 3  # most recent turns kept verbatim; older ones fold into the summary
+    summarize: bool = True  # compact via the run's LLM; off => deterministic trim
+
+
 class PipelineConfig(BaseModel):
     chunking: Chunking
     embedding: ModelRef
@@ -138,6 +150,7 @@ class PipelineConfig(BaseModel):
     query_transform: QueryTransform = QueryTransform()
     graph: GraphConfig = GraphConfig()
     pii: Pii = Pii()
+    session_memory: SessionMemory = SessionMemory()
 
 
 class LLMSettings(BaseModel):

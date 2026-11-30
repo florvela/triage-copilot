@@ -17,6 +17,7 @@ from app.adapters.local.corpus_loader import load_store
 from app.logging_setup import configure_logging
 from app.adapters.local.mock_tools import build_default_registry
 from app.adapters.local.audit import AuditLog
+from app.adapters.local.session_store import build_session_checkpointer
 from app.adapters.local.mlflow_tracer import build_span_provider, build_tracer, log_investigation
 from app.adapters.local.otel_tracer import build_otel_provider
 from triage_copilot.observability import register_provider
@@ -29,6 +30,11 @@ def main() -> None:
     parser.add_argument("alert", help="path to an alert JSON file")
     parser.add_argument("-q", "--quiet", action="store_true", help="hide progress logs")
     parser.add_argument("-v", "--verbose", action="store_true", help="show debug logs")
+    parser.add_argument(
+        "--session-id",
+        default=None,
+        help="session/thread id for short-term memory (requires session_memory.enabled)",
+    )
     args = parser.parse_args()
 
     level = logging.WARNING if args.quiet else logging.DEBUG if args.verbose else logging.INFO
@@ -54,6 +60,10 @@ def main() -> None:
     audit = AuditLog(settings.log_dir)
     tools = build_default_registry()
 
+    # Optional session memory (default OFF in config): a checkpointer for short-term continuity
+    # across the turns of one session.
+    checkpointer = build_session_checkpointer(settings.pipeline.session_memory, settings.log_dir)
+
     def show_report(report: str, grounded: bool, reason: str) -> None:
         # Printed before any approval prompt, so the analyst decides with the report in hand.
         print("\n" + "=" * 60)
@@ -77,6 +87,8 @@ def main() -> None:
         tools=tools,
         approver=cli_approver,
         on_report=show_report,
+        session_id=args.session_id,
+        checkpointer=checkpointer,
     )
 
     print("\nCitations:")
