@@ -81,12 +81,41 @@ def matched_spans(text: str, max_len: int = 80) -> list[str]:
     return spans
 
 
+def screen_tool_output(result: dict, threshold: float = 0.5) -> tuple[bool, list[str]]:
+    """Screen an MCP/tool result for prompt injection before it re-enters the LLM context.
+
+    A tool's output is external data (a SIEM response, an action result) and, like a
+    retrieved chunk, can carry instructions aimed at the model. Returns ``(flagged, spans)``.
+    """
+    text = json.dumps(result, default=str)
+    return (score_text(text) >= threshold, matched_spans(text))
+
+
+def safe_tool_output(result: dict, threshold: float = 0.5) -> dict:
+    """Return the result unchanged, or a neutralised placeholder when it looks injected.
+
+    Flagged output is never passed raw back to the agent; the suspicious payload is dropped
+    and replaced with a marker so the model sees that the tool returned untrusted content.
+    """
+    flagged, spans = screen_tool_output(result, threshold)
+    if not flagged:
+        return result
+    return {
+        "status": "quarantined",
+        "reason": "tool output flagged as possible prompt injection",
+        "matches": spans,
+    }
+
+
 @dataclass
 class InjectionGuard:
     threshold: float
 
     def is_flagged(self, text: str) -> bool:
         return score_text(text) >= self.threshold
+
+    def screen_result(self, result: dict) -> tuple[bool, list[str]]:
+        return screen_tool_output(result, self.threshold)
 
     def event_matches(self, matched_event: dict) -> list[str]:
         return matched_spans(json.dumps(matched_event))
