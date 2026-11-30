@@ -19,12 +19,15 @@ class Tool:
     parameters: dict[str, Any]  # JSON schema (object)
     destructive: bool
     run: Callable[[dict[str, Any]], dict[str, Any]]
+    # Read-only tools (lookups) are idempotent and may be cached; mutating ones are not.
+    read_only: bool = False
 
     def schema(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "description": self.description,
             "destructive": self.destructive,
+            "read_only": self.read_only,
             "parameters": self.parameters,
         }
 
