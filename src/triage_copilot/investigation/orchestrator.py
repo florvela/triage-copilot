@@ -16,6 +16,7 @@ from triage_copilot.validation.grounding import enforce_grounding
 from triage_copilot.investigation.approval import ActionOutcome, Approver, run_with_approval
 from triage_copilot.investigation.models import ReActStep
 from triage_copilot.validation.injection_guard import InjectionGuard, matched_spans
+from triage_copilot.investigation.halting import has_converged
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.policy import decide as policy_decide
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
@@ -297,6 +298,7 @@ def investigate_alert(
     collected: list[ScoredChunk] = []
     flagged_total = 0
     iterations = 0
+    best_history: list[float] = []
     for iteration in range(1, cfg.orchestration.max_iterations + 1):
         iterations = iteration
         logger.info(
@@ -337,6 +339,13 @@ def investigate_alert(
             best_score,
         )
         if any(item.score >= cfg.evidence.min_rerank_score for item in collected):
+            break
+        best_history.append(best_score)
+        if has_converged(best_history, cfg.orchestration.min_gain):
+            _investigator_log.info(
+                "[%s] halting: marginal gain below %.3f (converged)", execution_id, cfg.orchestration.min_gain
+            )
+            audit.log(execution_id, "halted", reason="converged", iterations=iteration)
             break
         _planner_log.info("[%s] evidence below threshold; replanning with a broader query", execution_id)
         plan = planner.replan(alert)

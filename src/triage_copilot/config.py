@@ -33,6 +33,9 @@ class InjectionGuard(BaseModel):
 
 class Orchestration(BaseModel):
     max_iterations: int
+    # Minimum improvement in best evidence score between iterations; below it the loop
+    # has converged (marginal gain) and halts early.
+    min_gain: float = 0.02
 
 
 class Eval(BaseModel):
