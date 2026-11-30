@@ -14,6 +14,7 @@ from triage_copilot.rag.indexing import build_reranker
 from app.adapters.local.corpus_loader import load_store
 from app.adapters.local.mock_tools import build_default_registry
 from app.adapters.local.audit import AuditLog
+from app.api.rate_limit import install_rate_limit
 
 _state: dict = {}
 
@@ -33,6 +34,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="triage-copilot", lifespan=lifespan)
+# Cap requests per client over a sliding window (LLM06). Permissive by default.
+install_rate_limit(app)
 
 
 def _dependency_status(state: dict) -> dict[str, bool]:
