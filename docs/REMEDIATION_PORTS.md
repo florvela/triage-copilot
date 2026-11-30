@@ -42,8 +42,20 @@ depend only on the `ToolRegistry` port, replacing the local registry with a prod
 no agent logic: the orchestrator is handed a different `ToolRegistry` at wiring time. The
 dependency rule holds — the library never imports the adapter (see `docs/MODULE_MAP.md`).
 
+## Bounded execution (sandboxing)
+
+Every tool call runs through `investigation/sandbox.py` (`run_tool_sandboxed`), which executes
+`tool.run` under a wall-clock limit and captures any exception: a tool that hangs or raises returns
+a controlled `{"status": "aborted", "reason": ...}` instead of propagating or blocking the run, and
+the abort is logged. This is the in-process guardrail.
+
+For production, the isolation gets stronger: each action runs in an **ephemeral container** (or a
+WASM runner) with CPU/memory/IO quotas and a **controlled egress** allow-list, so a response tool
+can reach only its target system and cannot exceed its resource budget. The `run` port stays the
+same, so swapping the local timeout wrapper for a container runner changes no agent logic.
+
 ## Verification
 
 `tests/test_human_approval.py` and `tests/test_tool_policy.py` run the full propose → policy gate →
 approval → execute flow against the local mock registry, proving the contract is exercised without
-any real system.
+any real system. `tests/test_sandbox.py` covers the timeout/abort guardrail.

@@ -22,6 +22,7 @@ from typing import Any
 
 from triage_copilot.agents.remediator import ProposedAction
 from triage_copilot.investigation.ports import AuditSink
+from triage_copilot.investigation.sandbox import run_tool_sandboxed
 from triage_copilot.investigation.tools import Tool, ToolRegistry
 
 logger = logging.getLogger(__name__)
@@ -92,7 +93,7 @@ def run_with_approval(
                 outcomes.append(_outcome(action, tool.destructive, "skipped"))
                 continue
 
-        result = tool.run(action.args)
+        result = run_tool_sandboxed(tool, action.args)
         logger.info(
             "[%s] action executed: %s %s (destructive=%s)",
             execution_id,
