@@ -55,6 +55,19 @@ def _role_models() -> dict[str, str]:
     return out
 
 
+def _gateway_models() -> list[str]:
+    """Ordered model fallback chain for the LiteLLM gateway (comma-separated env)."""
+    raw = os.getenv("LITELLM_GATEWAY_MODELS", "")
+    return [m.strip() for m in raw.split(",") if m.strip()]
+
+
+def _gateway_allowed_tools() -> set[str] | None:
+    """MCP allow-list for the virtual key (comma-separated tool names); unset = all tools."""
+    raw = os.getenv("LITELLM_ALLOWED_TOOLS", "")
+    names = {t.strip() for t in raw.split(",") if t.strip()}
+    return names or None
+
+
 @lru_cache
 def get_settings() -> Settings:
     load_dotenv()
@@ -73,6 +86,16 @@ def get_settings() -> Settings:
             max_tokens=int(os.getenv("BEDROCK_MAX_TOKENS", "1024")),
             models=_role_models(),
             cache_ttl=float(os.getenv("LLM_CACHE_TTL", "0")),
+            gateway_enabled=os.getenv("LITELLM_GATEWAY", "0") not in ("0", "", "false", "False"),
+            gateway_url=os.getenv("LITELLM_GATEWAY_URL") or None,
+            gateway_key=os.getenv("LITELLM_VIRTUAL_KEY") or None,
+            gateway_models=_gateway_models(),
+            gateway_max_calls=int(os.getenv("LITELLM_MAX_CALLS", "0")),
+            gateway_max_ms=float(os.getenv("LITELLM_MAX_MS", "0")),
+            gateway_max_tokens=int(os.getenv("LITELLM_MAX_TOKENS", "0")),
+            gateway_rate_limit=int(os.getenv("LITELLM_RATE_LIMIT", "0")),
+            gateway_rate_window=float(os.getenv("LITELLM_RATE_WINDOW", "60")),
+            gateway_allowed_tools=_gateway_allowed_tools(),
         ),
         hf_token=os.getenv("HF_TOKEN") or None,
         pipeline=_load_pipeline(config_path),

@@ -128,6 +128,19 @@ def build_llm(settings, role: str | None = None) -> LLMClient:
 
     preferred = settings.llm.backend.lower()
 
+    # LiteLLM gateway (opt-in): centralise access behind virtual keys, budgets, rate limits
+    # and model fallbacks. Falls back to the plain backends below if it cannot be built.
+    if preferred == "litellm" and getattr(settings.llm, "gateway_enabled", False):
+        from triage_copilot.llm.litellm_gateway import build_gateway
+
+        gateway = build_gateway(settings, role=role, default_model=model)
+        if gateway is not None:
+            try:
+                _probe(gateway)
+                return _maybe_cache(settings, gateway)
+            except LLMUnavailable:
+                pass  # fall through to the direct backends
+
     if preferred == "langchain":
         order = ["langchain", "native"]
     elif preferred == "litellm":

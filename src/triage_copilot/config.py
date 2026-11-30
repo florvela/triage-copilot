@@ -140,6 +140,20 @@ class LLMSettings(BaseModel):
     models: dict[str, str] = {}
     # Response cache TTL in seconds; 0 disables it.
     cache_ttl: float = 0.0
+    # LiteLLM gateway (used only with backend="litellm"). All default off => the plain LiteLLM
+    # adapter routes straight to local Ollama. When enabled, a virtual key enforces budgets,
+    # a request rate limit and an ordered model fallback chain; ``gateway_url`` points at a
+    # local LiteLLM proxy (OpenAI-compatible) instead of talking to Ollama directly.
+    gateway_enabled: bool = False
+    gateway_url: str | None = None
+    gateway_key: str | None = None
+    gateway_models: list[str] = []
+    gateway_max_calls: int = 0
+    gateway_max_ms: float = 0.0
+    gateway_max_tokens: int = 0
+    gateway_rate_limit: int = 0
+    gateway_rate_window: float = 60.0
+    gateway_allowed_tools: set[str] | None = None
 
 
 class Settings(BaseModel):
