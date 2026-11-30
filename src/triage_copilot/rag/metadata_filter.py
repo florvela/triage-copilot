@@ -6,6 +6,20 @@ from collections.abc import Iterable
 from triage_copilot.investigation.models import Chunk
 
 _VERSION_NUM = re.compile(r"(\d+(?:\.\d+)?)")
+# MITRE technique id, e.g. T1078 or T1078.004.
+_TECHNIQUE = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
+
+
+def infer_tecnicas(text: str) -> list[str]:
+    """Rules/keyword filter strategy: extract MITRE technique ids from free text.
+
+    Complements the explicit filter (the alert's ``mitre_techniques``) for cases where
+    the technique is only mentioned in prose. Order-preserving and de-duplicated.
+    """
+    seen: dict[str, None] = {}
+    for match in _TECHNIQUE.finditer(text or ""):
+        seen.setdefault(match.group(0), None)
+    return list(seen)
 
 
 def allowed_ids(
