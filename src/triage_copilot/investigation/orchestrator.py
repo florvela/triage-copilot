@@ -27,6 +27,7 @@ from triage_copilot.prompts.report import CLOSURE_SYSTEM as _CLOSURE_SYSTEM
 from triage_copilot.prompts.report import REPORT_SYSTEM as _REPORT_SYSTEM
 from triage_copilot.prompts.report import missing_evidence_section
 from triage_copilot.rag.hybrid import ScoredChunk
+from triage_copilot.rag.query_transform import QueryTransformer
 
 logger = logging.getLogger(__name__)
 # Log each milestone under the logger of the agent doing the work, so the trace reads
@@ -207,7 +208,18 @@ def investigate_alert(
     llm = meter
     trace: list[ReActStep] = []
     planner = Planner(llm)
-    investigator = Investigator(store, reranker, cfg, guard)
+    # Query transformation runs only when a flag is set in config; otherwise the
+    # transformer returns the query verbatim and retrieval is unchanged.
+    transformer = QueryTransformer(cfg.query_transform, llm) if cfg.query_transform.enabled else None
+    if transformer is not None:
+        _investigator_log.info(
+            "[%s] query transformation enabled: rewrite=%s decompose=%s hyde=%s",
+            execution_id,
+            cfg.query_transform.rewrite,
+            cfg.query_transform.decompose,
+            cfg.query_transform.hyde,
+        )
+    investigator = Investigator(store, reranker, cfg, guard, transformer=transformer)
     judge = Judge(llm)
 
     _guard_log.info("[%s] screening matched_event for prompt injection", execution_id)

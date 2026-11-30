@@ -28,6 +28,12 @@
   "eval": {
     "ks": [5, 10]
   },
+  "query_transform": {
+    "rewrite": false,
+    "decompose": false,
+    "hyde": false,
+    "max_subqueries": 3
+  },
   "judge": {
     "min_confidence": 0.5,
     "min_coverage": 0.5

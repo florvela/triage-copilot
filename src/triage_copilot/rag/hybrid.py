@@ -20,10 +20,12 @@ def _fused_candidates(
     cfg: PipelineConfig,
     tecnicas: list[str] | None,
     fuentes: list[str] | None,
+    transformer=None,
 ) -> list[Chunk]:
     r = cfg.retrieval
-    bm25_hits = store.bm25.search(query, r.top_retrieve)
-    dense_hits = store.dense.search(query, r.top_retrieve)
+    # Query transformation (rewriting / decomposition / HyDE). With no transformer, or
+    # with its flags off, this is just ``[query]`` and the fusion below is unchanged.
+    queries = transformer.expand(query) if transformer is not None else [query]
 
     allow = None
     if tecnicas or fuentes:
@@ -33,9 +35,12 @@ def _fused_candidates(
         ids = [doc_id for doc_id, _ in hits]
         return ids if allow is None else [i for i in ids if i in allow]
 
-    fused = reciprocal_rank_fusion(
-        [filtered_ids(bm25_hits), filtered_ids(dense_hits)], r.rrf_k
-    )
+    ranked_lists: list[list[str]] = []
+    for q in queries:
+        ranked_lists.append(filtered_ids(store.bm25.search(q, r.top_retrieve)))
+        ranked_lists.append(filtered_ids(store.dense.search(q, r.top_retrieve)))
+
+    fused = reciprocal_rank_fusion(ranked_lists, r.rrf_k)
     return [store.chunks[i] for i, _ in fused if i in store.chunks]
 
 
@@ -47,9 +52,10 @@ def retrieve(
     tecnicas: list[str] | None = None,
     fuentes: list[str] | None = None,
     top_final: int | None = None,
+    transformer=None,
 ) -> list[ScoredChunk]:
     limit = top_final if top_final is not None else cfg.retrieval.top_final
-    candidates = _fused_candidates(store, query, cfg, tecnicas, fuentes)
+    candidates = _fused_candidates(store, query, cfg, tecnicas, fuentes, transformer)
     ranked = reranker.rerank(query, candidates, limit, cfg.retrieval.per_doc_cap)
     return [ScoredChunk(chunk=chunk, score=score) for chunk, score in ranked]
 

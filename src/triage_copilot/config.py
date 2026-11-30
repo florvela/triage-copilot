@@ -41,6 +41,20 @@ class Orchestration(BaseModel):
     max_total_ms: float = 0.0
 
 
+class QueryTransform(BaseModel):
+    # Pre-retrieval query transformation. All flags default off: with the defaults the
+    # retrieval query is used verbatim and behaviour is unchanged.
+    rewrite: bool = False
+    decompose: bool = False
+    hyde: bool = False
+    # Cap on extra sub-queries kept from decomposition.
+    max_subqueries: int = 3
+
+    @property
+    def enabled(self) -> bool:
+        return self.rewrite or self.decompose or self.hyde
+
+
 class Eval(BaseModel):
     ks: list[int]
 
@@ -63,6 +77,7 @@ class PipelineConfig(BaseModel):
     orchestration: Orchestration
     eval: Eval
     judge: Judge = Judge()
+    query_transform: QueryTransform = QueryTransform()
 
 
 class LLMSettings(BaseModel):
