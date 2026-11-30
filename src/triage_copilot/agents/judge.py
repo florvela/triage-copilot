@@ -114,6 +114,36 @@ def estimate_confidence(unsupported: list[str]) -> float:
     return round(max(0.0, 1.0 - 0.25 * len(unsupported)), 3)
 
 
+def finalize_decision(
+    verdict: JudgeVerdict, min_confidence: float = 0.5, min_coverage: float = 0.5
+) -> JudgeVerdict:
+    """Deterministic final decision (abstention policy) applied outside the LLM.
+
+    The model only proposes a decision and scores. Code makes the final call: when the
+    judge's confidence or the evidence coverage is below the configured floor, the
+    decision is forced to ``inconclusive`` and the reasons are recorded in
+    ``missing_evidence`` so the report can tell the analyst what to collect next.
+    Returns a new verdict; the input is left unchanged.
+    """
+    coverage = verdict.criteria_scores.get("coverage", 0.0)
+    reasons: list[str] = []
+    if verdict.confidence < min_confidence:
+        reasons.append(
+            f"judge confidence {verdict.confidence:.2f} is below the {min_confidence:.2f} threshold"
+        )
+    if coverage < min_coverage:
+        reasons.append(
+            f"evidence coverage {coverage:.2f} is below the {min_coverage:.2f} threshold"
+        )
+    if not reasons:
+        return verdict.model_copy(deep=True)
+    missing = list(verdict.missing_evidence)
+    for reason in reasons:
+        if reason not in missing:
+            missing.append(reason)
+    return verdict.model_copy(update={"decision": Decision.inconclusive, "missing_evidence": missing})
+
+
 class Judge:
     def __init__(self, llm: LocalLLM) -> None:
         self._llm = llm

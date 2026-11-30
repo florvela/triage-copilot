@@ -6,7 +6,7 @@ import uuid
 from dataclasses import dataclass, field
 
 from triage_copilot.agents.investigator import Investigator, build_context, format_citation
-from triage_copilot.agents.judge import Judge, JudgeVerdict
+from triage_copilot.agents.judge import Decision, Judge, JudgeVerdict, finalize_decision
 from triage_copilot.llm.client import LLMUnavailable, LocalLLM
 from triage_copilot.llm.metering import MeteredLLM
 from triage_copilot.agents.planner import Planner
@@ -24,6 +24,7 @@ from triage_copilot.investigation.ports import AuditSink, ReportCallback
 from triage_copilot.investigation.tools import ToolRegistry
 from triage_copilot.prompts.report import CLOSURE_SYSTEM as _CLOSURE_SYSTEM
 from triage_copilot.prompts.report import REPORT_SYSTEM as _REPORT_SYSTEM
+from triage_copilot.prompts.report import missing_evidence_section
 from triage_copilot.rag.hybrid import ScoredChunk
 
 logger = logging.getLogger(__name__)
@@ -430,18 +431,31 @@ def investigate_alert(
     )
 
     _judge_log.info("[%s] classifying alert against the rubric (LLM judge)...", execution_id)
-    classification = judge.classify(alert, report, context, citations)
+    proposed_verdict = judge.classify(alert, report, context, citations)
+    # Deterministic abstention policy: the code, not the LLM, makes the final call.
+    classification = finalize_decision(
+        proposed_verdict, cfg.judge.min_confidence, cfg.judge.min_coverage
+    )
     _judge_log.info(
-        "[%s] rubric: decision=%s confidence=%.2f scores=%s",
+        "[%s] rubric: decision=%s (proposed=%s) confidence=%.2f scores=%s",
         execution_id,
         classification.decision.value,
+        proposed_verdict.decision.value,
         classification.confidence,
         classification.criteria_scores,
     )
+    if classification.decision is Decision.inconclusive:
+        _judge_log.warning(
+            "[%s] abstaining (inconclusive): %s",
+            execution_id,
+            "; ".join(classification.missing_evidence) or "insufficient evidence",
+        )
+        report = report + "\n\n" + missing_evidence_section(classification.missing_evidence)
     audit.log(
         execution_id,
         "classified",
         decision=classification.decision.value,
+        proposed_decision=proposed_verdict.decision.value,
         confidence=classification.confidence,
         criteria_scores=classification.criteria_scores,
         citations=classification.citations,

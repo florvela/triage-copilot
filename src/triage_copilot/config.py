@@ -45,6 +45,14 @@ class Eval(BaseModel):
     ks: list[int]
 
 
+class Judge(BaseModel):
+    # Deterministic abstention thresholds applied OUTSIDE the LLM: the model proposes a
+    # decision + scores, but the final call is forced to `inconclusive` when the judge's
+    # confidence or the evidence coverage falls below these floors.
+    min_confidence: float = 0.5
+    min_coverage: float = 0.5
+
+
 class PipelineConfig(BaseModel):
     chunking: Chunking
     embedding: ModelRef
@@ -54,6 +62,7 @@ class PipelineConfig(BaseModel):
     injection_guard: InjectionGuard
     orchestration: Orchestration
     eval: Eval
+    judge: Judge = Judge()
 
 
 class LLMSettings(BaseModel):
