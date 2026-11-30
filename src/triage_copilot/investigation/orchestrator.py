@@ -20,6 +20,7 @@ from triage_copilot.validation.injection_guard import InjectionGuard, matched_sp
 from triage_copilot.investigation.budget import Budget
 from triage_copilot.investigation.executor import run_bounded
 from triage_copilot.investigation.halting import has_converged
+from triage_copilot.investigation.assignment import assign_subquestions
 from triage_copilot.investigation.judge_vote import coordinate_decision
 from triage_copilot.investigation.meta_pipeline import cross_verify, metacognition_note
 from triage_copilot.investigation.partial_order import execute_waves
@@ -386,6 +387,29 @@ def investigate_alert(
     anchor_from_start = not plan.tecnicas
     if anchor and anchor_from_start:
         _investigator_log.info("[%s] no MITRE technique; anchoring retrieval to event: %r", execution_id, anchor)
+
+    # Contract-Net assignment (opt-in, advisory): award each subquestion to the best-fit
+    # specialist/tool by an affinity/cost bid and record the awards. Retrieval still runs
+    # through the single investigator; this is the hook for a real multi-agent split later.
+    if cfg.orchestration.contract_net and plan.subquestions:
+        awards = assign_subquestions(plan.subquestions, alert)
+        for award in awards:
+            _planner_log.info(
+                "[%s]   subtask %d -> %s (bid=%.3f)",
+                execution_id,
+                award.index + 1,
+                award.winner,
+                award.net,
+            )
+            audit.log(execution_id, "subtask_assigned", **award.as_record())
+            trace.append(
+                ReActStep(
+                    agent="planner",
+                    thought=f"assign subquestion to the best-fit specialist: {award.subquestion}",
+                    action="contract_net_award",
+                    observation=f"winner={award.winner}, bid={award.net:.3f}",
+                )
+            )
 
     # Remediation queries are retrieved once, routed to playbooks/runbooks (captured before
     # the loop reassigns `plan` during replanning).

@@ -59,6 +59,10 @@ class Orchestration(BaseModel):
     # Default OFF; the deterministic decision layer stays the authority.
     cross_verify: bool = False
     verify_samples: int = 3
+    # Contract-Net assignment: route each subquestion to the best-fit specialist/tool by an
+    # affinity/cost bid, recording the awards. Default OFF and advisory: the single-agent flow
+    # is unchanged; when ON the assignment is logged and traced but retrieval still runs as-is.
+    contract_net: bool = False
 
 
 class QueryTransform(BaseModel):
