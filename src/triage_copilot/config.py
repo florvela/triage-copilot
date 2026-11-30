@@ -43,6 +43,9 @@ class Orchestration(BaseModel):
     # OFF: the loop runs sequentially exactly as before.
     parallel_subquestions: bool = False
     max_workers: int = 4
+    # Partial-order planning (POP): schedule subquestions in dependency waves and run each
+    # wave concurrently. Default OFF; with no declared dependencies this is a single wave.
+    partial_order: bool = False
 
 
 class QueryTransform(BaseModel):

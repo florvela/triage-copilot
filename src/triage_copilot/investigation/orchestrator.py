@@ -20,6 +20,7 @@ from triage_copilot.validation.injection_guard import InjectionGuard, matched_sp
 from triage_copilot.investigation.budget import Budget
 from triage_copilot.investigation.executor import run_bounded
 from triage_copilot.investigation.halting import has_converged
+from triage_copilot.investigation.partial_order import execute_waves
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
 from triage_copilot.investigation.policy import decide as policy_decide
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
@@ -93,6 +94,8 @@ def _run_subquestions(investigator, plan, anchor: str, anchor_from_start: bool, 
         return _investigate_subquestion(investigator, question, tec, anchor, anchor_from_start)
 
     orch = cfg.orchestration
+    if orch.partial_order:
+        return execute_waves(plan.subquestions, worker, plan.dependencies or None, orch.max_workers)
     if orch.parallel_subquestions and len(plan.subquestions) > 1:
         return run_bounded(plan.subquestions, worker, orch.max_workers)
     return [worker(question) for question in plan.subquestions]

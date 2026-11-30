@@ -16,6 +16,9 @@ class Plan(BaseModel):
     tecnicas: list[str] = Field(default_factory=list)
     subquestions: list[str] = Field(default_factory=list)
     remediation: list[str] = Field(default_factory=list)
+    # Partial-order dependencies between subquestions: ``{i: [j, ...]}`` means subquestion i
+    # must run after j. Empty (the default) means every subquestion is independent.
+    dependencies: dict[int, list[int]] = Field(default_factory=dict)
 
 
 class Planner:

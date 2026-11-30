@@ -25,7 +25,8 @@
   "orchestration": {
     "max_iterations": 2,
     "parallel_subquestions": false,
-    "max_workers": 4
+    "max_workers": 4,
+    "partial_order": false
   },
   "eval": {
     "ks": [5, 10]
