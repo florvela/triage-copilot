@@ -63,6 +63,10 @@ class Orchestration(BaseModel):
     # affinity/cost bid, recording the awards. Default OFF and advisory: the single-agent flow
     # is unchanged; when ON the assignment is logged and traced but retrieval still runs as-is.
     contract_net: bool = False
+    # Incident-response circuit breaker: on a critical detection (repeated injection) alert,
+    # block the pending remediation and pause the session (simulated), rolling back any applied
+    # destructive action via the saga. Default OFF => the normal flow is unchanged.
+    incident_response: bool = False
 
 
 class QueryTransform(BaseModel):

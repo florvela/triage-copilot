@@ -27,6 +27,7 @@ from triage_copilot.investigation.partial_order import execute_waves
 from triage_copilot.investigation.plan_ranker import rank_plans
 from triage_copilot.investigation.saga import maybe_compensate
 from triage_copilot.investigation.monitoring import is_anomalous_injection_rate
+from triage_copilot.investigation.incident_response import IncidentResponse, respond, should_trip
 from triage_copilot.observability import start_span
 from triage_copilot.investigation.policy import decide as policy_decide
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
@@ -46,6 +47,11 @@ _judge_log = logging.getLogger("triage_copilot.agents.judge")
 _remediator_log = logging.getLogger("triage_copilot.agents.remediator")
 _guard_log = logging.getLogger("triage_copilot.validation.injection_guard")
 
+_INCIDENT_NOTE = (
+    "INCIDENT RESPONSE: repeated prompt-injection detections tripped the circuit breaker. "
+    "The session was paused and no response actions were executed (simulated)."
+)
+
 
 @dataclass
 class InvestigationResult:
@@ -63,6 +69,7 @@ class InvestigationResult:
     llm_ms: float = 0.0
     react_trace: list[ReActStep] = field(default_factory=list)
     classification: JudgeVerdict | None = None
+    incident: IncidentResponse | None = None
 
 
 def _investigator_step(question: str, tecnicas: list[str] | None, n_chunks: int, top_score: float) -> ReActStep:
@@ -653,22 +660,45 @@ def investigate_alert(
 
     report = _moderate(report, audit, execution_id, "report")
 
+    # Responsive control (opt-in): a critical detection trips the circuit breaker before any
+    # response action runs — alert, pause the session and block remediation (simulated). Any
+    # already-applied destructive action would be rolled back via the saga.
+    total_detections = flagged_total + (1 if event_flagged else 0)
+    incident: IncidentResponse | None = None
+    if cfg.orchestration.incident_response and should_trip(total_detections):
+        _guard_log.warning(
+            "[%s] incident response tripped: %d injection detections; pausing session, blocking remediation",
+            execution_id,
+            total_detections,
+        )
+        incident = respond(total_detections, tools, audit, execution_id)
+        report = report + "\n\n" + _INCIDENT_NOTE
+        trace.append(
+            ReActStep(
+                agent="guard",
+                thought="repeated prompt-injection detected in one run",
+                action="circuit_breaker",
+                observation="session paused; remediation blocked",
+            )
+        )
+
     # Present the report to the analyst BEFORE proposing/approving any action, so the
     # human decides with the report (and its grounding status) in hand.
     if on_report is not None:
         on_report(report, verdict.grounded, verdict.reason)
 
-    with start_span("agent.remediator", confidence=remediation_confidence):
-        actions = _remediate(alert, report, llm, tools, approver, audit, execution_id, remediation_confidence)
-    trace.extend(_remediator_steps(actions))
-
     closure = ""
-    if tools is not None:
-        logger.info("[%s] writing closure note (LLM)...", execution_id)
-        closure = _write_closure(llm, alert, report, actions)
-        closure = _moderate(closure, audit, execution_id, "closure") if closure else closure
+    if incident is not None:
+        actions = []
+    else:
+        with start_span("agent.remediator", confidence=remediation_confidence):
+            actions = _remediate(alert, report, llm, tools, approver, audit, execution_id, remediation_confidence)
+        trace.extend(_remediator_steps(actions))
+        if tools is not None:
+            logger.info("[%s] writing closure note (LLM)...", execution_id)
+            closure = _write_closure(llm, alert, report, actions)
+            closure = _moderate(closure, audit, execution_id, "closure") if closure else closure
 
-    total_detections = flagged_total + (1 if event_flagged else 0)
     if is_anomalous_injection_rate(total_detections):
         _guard_log.warning(
             "[%s] anomaly: %d injection detections in one run", execution_id, total_detections
@@ -709,6 +739,7 @@ def investigate_alert(
         llm_ms=meter.stats.total_ms,
         react_trace=trace,
         classification=classification,
+        incident=incident,
     )
 
 
