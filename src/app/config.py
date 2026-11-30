@@ -72,6 +72,7 @@ def get_settings() -> Settings:
             guardrail_version=os.getenv("BEDROCK_GUARDRAIL_VERSION") or None,
             max_tokens=int(os.getenv("BEDROCK_MAX_TOKENS", "1024")),
             models=_role_models(),
+            cache_ttl=float(os.getenv("LLM_CACHE_TTL", "0")),
         ),
         hf_token=os.getenv("HF_TOKEN") or None,
         pipeline=_load_pipeline(config_path),

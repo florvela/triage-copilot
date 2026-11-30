@@ -62,6 +62,8 @@ class LLMSettings(BaseModel):
     max_tokens: int = 1024
     # Optional per-role model map (e.g. {"report": "...pro...", "planner": "...micro..."}).
     models: dict[str, str] = {}
+    # Response cache TTL in seconds; 0 disables it.
+    cache_ttl: float = 0.0
 
 
 class Settings(BaseModel):

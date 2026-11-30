@@ -82,6 +82,16 @@ def _probe(client: LLMClient) -> None:
     client.generate("ping", temperature=0.0)
 
 
+def _maybe_cache(settings, client: LLMClient) -> LLMClient:
+    """Wrap the client in a TTL response cache when ``cache_ttl > 0`` (prompt caching)."""
+    ttl = float(getattr(settings.llm, "cache_ttl", 0) or 0)
+    if ttl > 0:
+        from triage_copilot.llm.cache import CachingLLM
+
+        return CachingLLM(client, ttl=ttl)
+    return client
+
+
 def _resolve_model(settings, role: str | None) -> str:
     """Pick the model for a role from the optional per-role map, else the default."""
     models = getattr(settings.llm, "models", None) or {}
@@ -105,7 +115,7 @@ def build_llm(settings, role: str | None = None) -> LLMClient:
     model = _resolve_model(settings, role)
 
     if getattr(settings.llm, "provider", "ollama").lower() == "bedrock":
-        return _build_bedrock(settings, model)
+        return _maybe_cache(settings, _build_bedrock(settings, model))
 
     preferred = settings.llm.backend.lower()
     order = ["langchain", "native"] if preferred == "langchain" else ["native", "langchain"]
@@ -115,7 +125,7 @@ def build_llm(settings, role: str | None = None) -> LLMClient:
         try:
             client = _make_client(backend, settings, model)
             _probe(client)
-            return client
+            return _maybe_cache(settings, client)
         except LLMUnavailable as exc:
             errors.append(f"{backend}: {exc}")
 
