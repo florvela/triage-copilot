@@ -221,6 +221,7 @@ __marimo__/
 
 # --- Proyecto secops-rag-copilot ---
 logs/
+mlruns/
 .models/
 corpus/*.pdf
 corpus/mitre/
