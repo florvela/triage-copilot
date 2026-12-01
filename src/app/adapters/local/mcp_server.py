@@ -1,6 +1,6 @@
 """Optional: expose the remediation tools over a real MCP transport.
 
-This lets the tools be consumed by any MCP client (Claude Desktop, an IDE, a custom
+This lets the tools be consumed by any MCP client (a desktop app, an IDE, a custom
 agent) or fronted by an MCP gateway. It is optional and not on the default runtime
 path — the orchestrator calls the registry in-process. Requires FastMCP:
 
