@@ -28,9 +28,9 @@ fi
 echo "Installing dependencies ..."
 ./.venv/bin/python -m pip install --quiet --upgrade pip
 # Editable install of the triage_copilot + app packages (deps come from pyproject.toml).
-# The [langchain] extra adds the LangChain backend so both run modes are ready after setup;
-# the default backend stays native (Ollama), switch with LLM_BACKEND in .env.
-./.venv/bin/python -m pip install -e '.[langchain]'
+# The default backend is LangChain over Ollama; its deps and MLflow tracing are base
+# dependencies now, so both run modes are ready after setup. Switch with LLM_BACKEND in .env.
+./.venv/bin/python -m pip install -e .
 
 # --- 4. Prepare the local .env (only if missing) ----------------------------
 # .env is gitignored; it holds paths and the local LLM (Ollama) settings.

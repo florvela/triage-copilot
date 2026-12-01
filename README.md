@@ -64,15 +64,14 @@ source .venv/bin/activate
 ```
 
 After setup you can run with either backend by setting `LLM_BACKEND` in `.env`
-(`native` by default, or `langchain`) — nothing else to install.
+(`langchain` by default, or `native`) — nothing else to install.
 
 Or do it manually:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e .                 # installs the triage_copilot + app packages
-pip install -e '.[langchain]'    # optional LangChain backend
+pip install -e .                 # installs triage_copilot + app and all base deps
 cp .env.example .env
 python scripts/fetch_mitre.py
 ```
@@ -90,10 +89,11 @@ thresholds). Secrets and environment-specific values live in `.env` (never hardc
 The agents talk to the LLM through a small `LLMClient` interface with two interchangeable
 backends, selected by `LLM_BACKEND` in `.env`:
 
-- `native` (default) — talks to Ollama directly over HTTP. No extra dependencies.
-- `langchain` — uses LangChain (`ChatOllama`). Installed by `setup.sh`, so just set
-  `LLM_BACKEND=langchain`. Through LangChain the chat model can be swapped for other
-  providers (OpenAI, Anthropic, Bedrock) by adding the matching package and key.
+- `langchain` (default) — uses LangChain (`ChatOllama`) over the local Ollama daemon.
+  Through LangChain the chat model can be swapped for other providers (OpenAI, Anthropic,
+  Bedrock) by adding the matching package and key.
+- `native` — talks to Ollama directly over HTTP, with no LangChain layer. Set
+  `LLM_BACKEND=native` to use it.
 
 The rest of the system (agents, guardrails, API) is unchanged by the choice.
 

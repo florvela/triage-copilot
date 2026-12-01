@@ -20,14 +20,14 @@ dependencies = [
     "pdfplumber==0.11.4",
     "PyYAML==6.0.3",
     "requests==2.32.3",
+    # LLM backend: LangChain over Ollama (default LLM_BACKEND=langchain).
+    "langchain-core>=0.3,<0.4",
+    "langchain-ollama>=0.2,<0.4",
+    # Run tracing (local, file-based ./mlruns).
+    "mlflow==2.22.5",
 ]
 
 [project.optional-dependencies]
-# LangChain LLM backend (set LLM_BACKEND=langchain). Mirrors requirements-langchain.txt.
-langchain = [
-    "langchain-core>=0.3,<0.4",
-    "langchain-ollama>=0.2,<0.4",
-]
 dev = [
     "pytest==8.3.4",
     # Property-based testing (optional; tests/test_properties.py skips if absent).

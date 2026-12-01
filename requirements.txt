@@ -18,5 +18,12 @@ PyYAML==6.0.3
 # LLM agents (local, via Ollama HTTP)
 requests==2.32.3
 
+# LLM backend: LangChain over Ollama (default LLM_BACKEND=langchain)
+langchain-core>=0.3,<0.4
+langchain-ollama>=0.2,<0.4
+
+# Run tracing (local, file-based ./mlruns; inspect with `mlflow ui`)
+mlflow==2.22.5
+
 # Tests
 pytest==8.3.4

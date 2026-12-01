@@ -76,7 +76,7 @@ def get_settings() -> Settings:
         config_path=config_path,
         log_dir=Path(os.getenv("LOG_DIR", "logs")),
         llm=LLMSettings(
-            backend=os.getenv("LLM_BACKEND", "native"),
+            backend=os.getenv("LLM_BACKEND", "langchain"),
             provider=os.getenv("LLM_PROVIDER", "ollama"),
             base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             model=_llm_model(),
