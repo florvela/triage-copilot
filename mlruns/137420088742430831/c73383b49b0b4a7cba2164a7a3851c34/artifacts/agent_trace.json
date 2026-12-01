@@ -1,0 +1,56 @@
+[
+  {
+    "agent": "planner",
+    "input": "decompose the alert into retrieval queries",
+    "action": "plan",
+    "output": "3 subquestions, needs_retrieval=True"
+  },
+  {
+    "agent": "investigator",
+    "input": "What is the purpose of the AWS CloudTrail event?",
+    "action": "rag_search(tecnicas=['T1110.001'])",
+    "output": "2 chunks, top_score=-11.169"
+  },
+  {
+    "agent": "investigator",
+    "input": "Is this a known behavior for the user svc.deploy?",
+    "action": "rag_search(tecnicas=['T1110.001'])",
+    "output": "5 chunks, top_score=2.245"
+  },
+  {
+    "agent": "investigator",
+    "input": "Are there any other similar events in the past 24 hours?",
+    "action": "rag_search(tecnicas=['T1110.001'])",
+    "output": "2 chunks, top_score=-10.892"
+  },
+  {
+    "agent": "judge",
+    "input": "check whether the report's facts are supported by the evidence, rewriting if not",
+    "action": "assess_grounding",
+    "output": "grounded=False, confidence=0.50, retries=1"
+  },
+  {
+    "agent": "judge",
+    "input": "score the evidence against the rubric and propose a triage decision",
+    "action": "classify",
+    "output": "decision=inconclusive, confidence=0.90"
+  },
+  {
+    "agent": "remediator",
+    "input": "Block the source IP address to prevent further unauthorized access",
+    "action": "block_ip({'ip': '198.51.100.20', 'duration_hours': '24'})",
+    "output": "status=skipped"
+  },
+  {
+    "agent": "remediator",
+    "input": "Notify the security team of the high severity alert",
+    "action": "notify({'channel': '#security-team', 'message': 'High severity alert: Brute force attack detected against IAM user. Source IP: 198.51.100.20'})",
+    "output": "status=executed"
+  },
+  {
+    "agent": "remediator",
+    "input": "Create an incident ticket to track the investigation and response",
+    "action": "create_ticket({'title': 'Brute Force Attack Against IAM User', 'severity': 'high'})",
+    "output": "status=executed"
+  }
+]

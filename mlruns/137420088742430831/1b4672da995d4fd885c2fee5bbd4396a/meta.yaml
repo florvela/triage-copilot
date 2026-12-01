@@ -1,0 +1,15 @@
+artifact_uri: file:///Users/prisci/Documents/MIA/NLP3/secops-rag-copilot/mlruns/137420088742430831/1b4672da995d4fd885c2fee5bbd4396a/artifacts
+end_time: 1796134529675
+entry_point_name: ''
+experiment_id: '137420088742430831'
+lifecycle_stage: active
+run_id: 1b4672da995d4fd885c2fee5bbd4396a
+run_name: brute_force_iam.json
+run_uuid: 1b4672da995d4fd885c2fee5bbd4396a
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796134260892
+status: 3
+tags: []
+user_id: prisci

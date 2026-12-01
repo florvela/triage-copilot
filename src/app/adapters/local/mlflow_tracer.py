@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import tempfile
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -57,7 +57,11 @@ class MLflowTracer:
         artifacts: dict[str, str] | None = None,
         tags: dict[str, Any] | None = None,
     ) -> None:
-        with self._mlflow.start_run():
+        # Reuse the run opened for the whole investigation (so params/metrics/artifacts land in
+        # the same run as the agent spans/trace). Only start a standalone run if none is active.
+        active = self._mlflow.active_run()
+        run_ctx = nullcontext() if active is not None else self._mlflow.start_run()
+        with run_ctx:
             if tags:
                 self._mlflow.set_tags(tags)
             self._mlflow.log_params(params)
@@ -110,13 +114,15 @@ def build_span_provider(
     enabled: bool = True,
     tracking_uri: str = "file:./mlruns",
     experiment: str = "secops-rag-copilot",
-    autolog: bool = True,
+    autolog: bool = False,
 ):
     """Return an :class:`MLflowSpanProvider` if MLflow is installed and enabled, else ``None``.
 
     Configures the local file store and experiment before any flow event (so spans attach to the
-    right experiment), and enables ``mlflow.autolog`` when available so framework calls are
-    captured automatically alongside the explicit agent spans.
+    right experiment). ``autolog`` is off by default: the generic ``mlflow.autolog`` auto-traces
+    the embedding/re-ranker (torch/transformers) calls, which leaves orphaned "in progress" traces
+    and forks worker processes at shutdown. We keep only the explicit per-agent spans; opt in with
+    ``autolog=True`` if you want framework-level auto-tracing too.
     """
     if not enabled:
         return None
@@ -136,6 +142,59 @@ def build_span_provider(
         logger.info("installed mlflow lacks tracing (start_span); agent spans disabled")
         return None
     return MLflowSpanProvider(mlflow)
+
+
+@contextmanager
+def investigation_run(
+    enabled: bool = True,
+    tracking_uri: str = "file:./mlruns",
+    experiment: str = "secops-rag-copilot",
+    run_name: str | None = None,
+):
+    """Open ONE MLflow run (and a root span) for the whole investigation.
+
+    Every per-agent span opened via the observability facade nests under this root span, so the run
+    shows a single navigable trace instead of one disconnected trace per agent; the final
+    params/metrics/artifacts from :func:`log_investigation` land in the same run. A no-op when
+    tracing is disabled or MLflow is absent, so the caller's flow is unchanged.
+    """
+    if not enabled:
+        yield
+        return
+    try:
+        import mlflow
+    except ImportError:
+        yield
+        return
+    mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_experiment(experiment)
+    with mlflow.start_run(run_name=run_name):
+        if hasattr(mlflow, "start_span"):
+            with mlflow.start_span(name="investigation"):
+                yield
+        else:
+            yield
+
+
+def flush_traces(enabled: bool = True) -> None:
+    """Flush MLflow's async trace exporter so traces are persisted, not left "in progress".
+
+    MLflow exports traces on a background thread; without this the process can exit before the
+    export completes. No-op when tracing is disabled, MLflow is absent, or the API is unavailable.
+    """
+    if not enabled:
+        return
+    try:
+        import mlflow
+    except ImportError:
+        return
+    flush = getattr(mlflow, "flush_trace_async_logging", None)
+    if flush is None:
+        return
+    try:
+        flush(terminate=False)
+    except Exception as exc:  # pragma: no cover - best-effort shutdown flush
+        logger.debug("flush_trace_async_logging failed: %s", exc)
 
 
 def agent_traces(result) -> list[dict]:

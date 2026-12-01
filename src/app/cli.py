@@ -20,7 +20,13 @@ from app.adapters.local.audit import AuditLog
 from app.adapters.local.memory_store import ScratchpadMemory
 from app.adapters.local.session_store import build_session_checkpointer
 from triage_copilot.investigation.evolutionary_memory import EvolutionaryMemory
-from app.adapters.local.mlflow_tracer import build_span_provider, build_tracer, log_investigation
+from app.adapters.local.mlflow_tracer import (
+    build_span_provider,
+    build_tracer,
+    flush_traces,
+    investigation_run,
+    log_investigation,
+)
 from app.adapters.local.otel_tracer import build_otel_provider
 from triage_copilot.observability import register_provider
 
@@ -49,9 +55,11 @@ def main() -> None:
     configure_logging(level, settings.log_dir)
 
     # Register span providers before any flow event, so each agent stage is traced. Both are
-    # optional and local: MLflow spans to ./mlruns (on by default), OpenTelemetry to the console
-    # exporter (opt-in via OTEL_TRACING). Each degrades to a no-op when its package is absent.
-    register_provider(build_span_provider(enabled=os.getenv("MLFLOW_TRACING", "1") != "0"))
+    # optional and local, degrading to a no-op when their package is absent: MLflow spans/runs to
+    # ./mlruns (on by default via MLFLOW_TRACING), OpenTelemetry to the console (opt-in via
+    # OTEL_TRACING). The per-agent spans nest under one trace per run (see investigation_run).
+    mlflow_enabled = os.getenv("MLFLOW_TRACING", "1") != "0"
+    register_provider(build_span_provider(enabled=mlflow_enabled))
     register_provider(
         build_otel_provider(enabled=os.getenv("OTEL_TRACING", "0") not in ("0", "", "false", "False"))
     )
@@ -87,54 +95,62 @@ def main() -> None:
         print("\n" + "-" * 60)
         print("Proposed response actions (approve destructive ones below):")
 
-    result = investigate_alert(
-        alert,
-        store,
-        reranker,
-        llm,
-        settings.pipeline,
-        guard,
-        audit,
-        tools=tools,
-        approver=cli_approver,
-        on_report=show_report,
-        session_id=args.session_id,
-        checkpointer=checkpointer,
-        memory=memory,
-        user_id=args.user,
-    )
+    # One MLflow run wraps the whole investigation: every agent span nests under its root span, and
+    # the params/metrics/artifacts below land in the same run. flush_traces() forces the async trace
+    # export to finish before the process exits (otherwise traces stay "in progress"). All of it
+    # degrades to a no-op when MLflow is absent or MLFLOW_TRACING=0.
+    tracer = build_tracer(enabled=mlflow_enabled)
+    try:
+        with investigation_run(enabled=mlflow_enabled, run_name=Path(args.alert).name):
+            result = investigate_alert(
+                alert,
+                store,
+                reranker,
+                llm,
+                settings.pipeline,
+                guard,
+                audit,
+                tools=tools,
+                approver=cli_approver,
+                on_report=show_report,
+                session_id=args.session_id,
+                checkpointer=checkpointer,
+                memory=memory,
+                user_id=args.user,
+            )
 
-    print("\nCitations:")
-    for citation in result.citations:
-        print(" -", citation)
-    if result.actions:
-        print("\nResponse actions taken:")
-        for action in result.actions:
-            print(f" - [{action.status}] {action.tool} {action.args}")
-    if result.closure:
-        print("\n" + "=" * 60)
-        print("CLOSURE NOTE\n")
-        print(result.closure)
-    print(
-        f"\ngrounded={result.grounded} iterations={result.iterations} "
-        f"flagged_chunks={result.flagged_chunks} execution_id={result.execution_id}"
-    )
+            print("\nCitations:")
+            for citation in result.citations:
+                print(" -", citation)
+            if result.actions:
+                print("\nResponse actions taken:")
+                for action in result.actions:
+                    print(f" - [{action.status}] {action.tool} {action.args}")
+            if result.closure:
+                print("\n" + "=" * 60)
+                print("CLOSURE NOTE\n")
+                print(result.closure)
+            print(
+                f"\ngrounded={result.grounded} iterations={result.iterations} "
+                f"flagged_chunks={result.flagged_chunks} execution_id={result.execution_id}"
+            )
 
-    # Record the run for offline analysis. Degrades to a no-op when MLflow is not installed
-    # (optional dependency), so this never affects a plain run.
-    tracer = build_tracer(enabled=os.getenv("MLFLOW_TRACING", "1") != "0")
-    log_investigation(
-        tracer,
-        result,
-        params={
-            "model": settings.llm.model,
-            "backend": settings.llm.backend,
-            "provider": settings.llm.provider,
-            "top_final": settings.pipeline.retrieval.top_final,
-            "max_iterations": settings.pipeline.orchestration.max_iterations,
-            "alert": Path(args.alert).name,
-        },
-    )
+            # Record the run for offline analysis, into the active run opened above.
+            log_investigation(
+                tracer,
+                result,
+                params={
+                    "model": settings.llm.model,
+                    "backend": settings.llm.backend,
+                    "provider": settings.llm.provider,
+                    "top_final": settings.pipeline.retrieval.top_final,
+                    "max_iterations": settings.pipeline.orchestration.max_iterations,
+                    "alert": Path(args.alert).name,
+                },
+            )
+    finally:
+        # Force MLflow's async trace export to finish before the process exits.
+        flush_traces(enabled=mlflow_enabled)
 
 
 if __name__ == "__main__":

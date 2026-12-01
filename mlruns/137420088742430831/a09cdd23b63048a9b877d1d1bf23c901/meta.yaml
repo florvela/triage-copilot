@@ -1,0 +1,15 @@
+artifact_uri: file:///Users/prisci/Documents/MIA/NLP3/secops-rag-copilot/mlruns/137420088742430831/a09cdd23b63048a9b877d1d1bf23c901/artifacts
+end_time: 1796122720042
+entry_point_name: ''
+experiment_id: '137420088742430831'
+lifecycle_stage: active
+run_id: a09cdd23b63048a9b877d1d1bf23c901
+run_name: popular-cow-393
+run_uuid: a09cdd23b63048a9b877d1d1bf23c901
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796122720022
+status: 3
+tags: []
+user_id: prisci

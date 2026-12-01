@@ -1,0 +1,68 @@
+[
+  {
+    "agent": "planner",
+    "input": "decompose the alert into retrieval queries",
+    "action": "plan",
+    "output": "3 subquestions, needs_retrieval=True"
+  },
+  {
+    "agent": "investigator",
+    "input": "What is the purpose of the AWS CloudTrail log group?",
+    "action": "rag_search(tecnicas=['T1110.001'])",
+    "output": "1 chunks, top_score=-11.399"
+  },
+  {
+    "agent": "investigator",
+    "input": "Is the IAM user 'svc.deploy' authorized to access the AWS account?",
+    "action": "rag_search(tecnicas=['T1110.001'])",
+    "output": "1 chunks, top_score=-5.510"
+  },
+  {
+    "agent": "investigator",
+    "input": "Have there been any similar security alerts in the past 30 days?",
+    "action": "rag_search(tecnicas=['T1110.001'])",
+    "output": "2 chunks, top_score=-10.936"
+  },
+  {
+    "agent": "investigator",
+    "input": "Related detection and mitigation details for T1110.001",
+    "action": "rag_search(tecnicas=['T1110.001'])",
+    "output": "1 chunks, top_score=0.248"
+  },
+  {
+    "agent": "judge",
+    "input": "check whether the report's facts are supported by the evidence, rewriting if not",
+    "action": "assess_grounding",
+    "output": "grounded=False, confidence=0.50, retries=1"
+  },
+  {
+    "agent": "judge",
+    "input": "score the evidence against the rubric and propose a triage decision",
+    "action": "classify",
+    "output": "decision=inconclusive, confidence=0.90"
+  },
+  {
+    "agent": "remediator",
+    "input": "Disable the identity's console password to stop interactive access",
+    "action": "disable_credential({'principal': 'svc.deploy', 'credential_id': \"identity's console password\"})",
+    "output": "status=skipped"
+  },
+  {
+    "agent": "remediator",
+    "input": "Block the source IP to prevent further attacks",
+    "action": "block_ip({'ip': '198.51.100.20', 'duration_hours': '24'})",
+    "output": "status=skipped"
+  },
+  {
+    "agent": "remediator",
+    "input": "Open an incident ticket to track the investigation and response",
+    "action": "create_ticket({'title': 'Suspicious Console Sign-in Activity', 'severity': 'high'})",
+    "output": "status=executed"
+  },
+  {
+    "agent": "remediator",
+    "input": "Notify the security team of the incident",
+    "action": "notify({'channel': '#security-team', 'message': 'Suspicious console sign-in activity detected. Investigation in progress.'})",
+    "output": "status=executed"
+  }
+]
