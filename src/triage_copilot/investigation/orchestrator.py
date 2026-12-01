@@ -40,8 +40,9 @@ from triage_copilot.investigation.policy import decide as policy_decide
 from triage_copilot.investigation.ports import AuditSink, ReportCallback
 from triage_copilot.investigation.tools import ToolRegistry
 from triage_copilot.prompts.report import CLOSURE_SYSTEM as _CLOSURE_SYSTEM
+from triage_copilot.prompts.report import REGROUND_SYSTEM as _REGROUND_SYSTEM
 from triage_copilot.prompts.report import REPORT_SYSTEM as _REPORT_SYSTEM
-from triage_copilot.prompts.report import missing_evidence_section
+from triage_copilot.prompts.report import missing_evidence_section, reground_instruction
 from triage_copilot.rag.hybrid import ScoredChunk
 from triage_copilot.rag.query_transform import QueryTransformer
 
@@ -243,6 +244,43 @@ def _write_report(llm: LocalLLM, alert: dict, context: str, extra_context: str =
         raise LLMUnavailable("report generation returned empty output")
     logger.debug("thinking (report):\n%s", report)
     return report
+
+
+def _reground_report(llm: LocalLLM, alert: dict, context: str, reason: str, extra_context: str = "") -> str:
+    """Rewrite a report the grounding check rejected, constrained to the cited evidence."""
+    prompt = _report_prompt(alert, context, extra_context) + "\n" + reground_instruction(reason)
+    report = llm.generate(prompt, system=_REGROUND_SYSTEM)
+    if not report:
+        raise LLMUnavailable("report regrounding returned empty output")
+    logger.debug("thinking (regrounded report):\n%s", report)
+    return report
+
+
+def _select_evidence(collected, remediation_collected, cfg: PipelineConfig, pii_vault):
+    """Pick the final evidence set, build its context and citations.
+
+    Reserves a couple of slots for remediation (playbook/runbook) evidence so operational
+    guidance reaches the report even when MITRE chunks score higher. Shared by the first report
+    and the corrective regrounding loop so a widened evidence set is selected the same way.
+    """
+    reserve = min(2, cfg.retrieval.top_final)
+    best_remediation = _dedup_top(remediation_collected, reserve)
+    reserved_ids = {item.chunk.id for item in best_remediation}
+    best_investigation = [
+        item for item in _dedup_top(collected, cfg.retrieval.top_final)
+        if item.chunk.id not in reserved_ids
+    ]
+    slots_left = cfg.retrieval.top_final - len(best_remediation)
+    best = sorted(
+        best_remediation + best_investigation[:slots_left],
+        key=lambda s: s.score,
+        reverse=True,
+    )
+    context = build_context(best)
+    if pii_vault is not None:
+        context = pii_vault.mask_text(context)
+    citations = [format_citation(item.chunk) for item in best]
+    return best, context, citations, len(best_remediation)
 
 
 def _write_closure(llm: LocalLLM, alert: dict, report: str, actions: list[ActionOutcome]) -> str:
@@ -653,37 +691,22 @@ def investigate_alert(
         flagged_total += len(evidence.flagged)
         remediation_collected.extend(evidence.scored)
 
-    # Guarantee a couple of slots for remediation evidence so playbook/runbook guidance
-    # reaches the report even when MITRE chunks score higher.
-    reserve = min(2, cfg.retrieval.top_final)
-    best_remediation = _dedup_top(remediation_collected, reserve)
-    reserved_ids = {item.chunk.id for item in best_remediation}
-    best_investigation = [
-        item for item in _dedup_top(collected, cfg.retrieval.top_final)
-        if item.chunk.id not in reserved_ids
-    ]
-    slots_left = cfg.retrieval.top_final - len(best_remediation)
-    best = sorted(
-        best_remediation + best_investigation[:slots_left],
-        key=lambda s: s.score,
-        reverse=True,
+    # Pick the final evidence set (reserving slots for remediation guidance), build context+citations.
+    best, context, citations, n_remediation = _select_evidence(
+        collected, remediation_collected, cfg, pii_vault
     )
-    context = build_context(best)
-    if pii_vault is not None:
-        context = pii_vault.mask_text(context)
-    citations = [format_citation(item.chunk) for item in best]
     audit.log(
         execution_id,
         "evidence_selected",
         doc_ids=[item.chunk.doc_id for item in best],
         chunk_ids=[item.chunk.id for item in best],
-        remediation=len(best_remediation),
+        remediation=n_remediation,
     )
     logger.info(
         "[%s] writing report from %d evidence chunks (%d remediation) (LLM)...",
         execution_id,
         len(best),
-        len(best_remediation),
+        n_remediation,
     )
 
     report = _write_report(llm, llm_alert, context, extra_context)
@@ -692,15 +715,70 @@ def investigate_alert(
     with start_span("agent.judge", stage="grounding"):
         verdict = enforce_grounding(report, context, judge)
     _judge_log.info("[%s] grounding: grounded=%s confidence=%.2f", execution_id, verdict.grounded, verdict.confidence)
+
+    # Corrective grounding loop: when the report is not grounded, rewrite it constrained to the
+    # evidence (optionally widening it with extra event-anchored retrieval first) and re-check,
+    # up to ``max_grounding_retries`` attempts. This acts on the grounding signal instead of only
+    # labelling the report for the analyst.
+    grounding_attempts = 0
+    while (not verdict.grounded) and grounding_attempts < cfg.orchestration.max_grounding_retries:
+        grounding_attempts += 1
+        _judge_log.warning(
+            "[%s] not grounded (%s); corrective attempt %d/%d",
+            execution_id,
+            verdict.reason,
+            grounding_attempts,
+            cfg.orchestration.max_grounding_retries,
+        )
+        audit.log(
+            execution_id,
+            "grounding_retry",
+            attempt=grounding_attempts,
+            reason=verdict.reason,
+            confidence=verdict.confidence,
+        )
+        if cfg.orchestration.grounding_retry_retrieve:
+            widen = anchor or str(alert.get("description", "")).strip()
+            if widen:
+                _investigator_log.info("[%s]   regrounding: widening evidence with %r", execution_id, widen)
+                extra = investigator.investigate(widen, tecnicas=None)
+                _record_flagged(audit, execution_id, extra.flagged, "regrounding")
+                flagged_total += len(extra.flagged)
+                collected.extend(extra.scored)
+                best, context, citations, n_remediation = _select_evidence(
+                    collected, remediation_collected, cfg, pii_vault
+                )
+        report = _reground_report(llm, llm_alert, context, verdict.reason, extra_context)
+        with start_span("agent.judge", stage="grounding_retry"):
+            verdict = enforce_grounding(report, context, judge)
+        _judge_log.info(
+            "[%s] grounding after attempt %d: grounded=%s confidence=%.2f",
+            execution_id,
+            grounding_attempts,
+            verdict.grounded,
+            verdict.confidence,
+        )
+
     if not verdict.grounded:
-        _judge_log.warning("[%s] grounding check failed: %s", execution_id, verdict.reason)
-        audit.log(execution_id, "grounding_failed", reason=verdict.reason, confidence=verdict.confidence)
+        _judge_log.warning(
+            "[%s] still not grounded after %d attempt(s): %s",
+            execution_id,
+            grounding_attempts,
+            verdict.reason,
+        )
+        audit.log(
+            execution_id,
+            "grounding_failed",
+            reason=verdict.reason,
+            confidence=verdict.confidence,
+            retries=grounding_attempts,
+        )
     trace.append(
         ReActStep(
             agent="judge",
-            thought="check whether the report's facts are supported by the evidence",
+            thought="check whether the report's facts are supported by the evidence, rewriting if not",
             action="assess_grounding",
-            observation=f"grounded={verdict.grounded}, confidence={verdict.confidence:.2f}",
+            observation=f"grounded={verdict.grounded}, confidence={verdict.confidence:.2f}, retries={grounding_attempts}",
         )
     )
 
@@ -736,6 +814,29 @@ def investigate_alert(
         audit.log(execution_id, "judge_votes", **coordinated.tally.as_record())
         if not coordinated.tally.consensus:
             remediation_confidence = min(remediation_confidence, coordinated.effective_confidence)
+    # Grounding gate overrides the rubric: if the report is still not grounded after the
+    # corrective attempts, the final decision is forced to inconclusive (reconciling the
+    # grounding judge and the rubric judge) so a confident call is never emitted on unsupported
+    # facts. The low grounding confidence already caps the remediation confidence below, so a
+    # not-grounded report cannot auto-fire a destructive action.
+    if (
+        cfg.orchestration.abstain_on_ungrounded
+        and not verdict.grounded
+        and classification.decision is not Decision.inconclusive
+    ):
+        reasons = list(classification.missing_evidence)
+        note = f"report not grounded after {grounding_attempts} corrective attempt(s): {verdict.reason}"
+        if note not in reasons:
+            reasons.append(note)
+        classification = classification.model_copy(
+            update={"decision": Decision.inconclusive, "missing_evidence": reasons}
+        )
+        remediation_confidence = min(remediation_confidence, verdict.confidence)
+        _judge_log.warning(
+            "[%s] forcing inconclusive: report not grounded (grounding gate overrides rubric)",
+            execution_id,
+        )
+        audit.log(execution_id, "grounding_abstained", reason=verdict.reason)
     _judge_log.info(
         "[%s] rubric: decision=%s (proposed=%s) confidence=%.2f scores=%s",
         execution_id,

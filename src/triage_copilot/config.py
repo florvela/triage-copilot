@@ -67,6 +67,18 @@ class Orchestration(BaseModel):
     # block the pending remediation and pause the session (simulated), rolling back any applied
     # destructive action via the saga. Default OFF => the normal flow is unchanged.
     incident_response: bool = False
+    # Corrective grounding loop: when the grounding check rejects the report, rewrite it
+    # constrained to the evidence and re-check, up to this many attempts. 0 = no retry (only
+    # warn and label the report, as before).
+    max_grounding_retries: int = 1
+    # On a corrective attempt, also pull extra event-anchored evidence before rewriting (widens
+    # the context when the report was ungrounded for lack of evidence). The rewrite happens
+    # either way.
+    grounding_retry_retrieve: bool = True
+    # If the report is still not grounded after the retries, force the final decision to
+    # `inconclusive` (the grounding gate overrides the rubric classifier, reconciling the two
+    # judges) and escalate to the analyst instead of emitting a confident call on shaky facts.
+    abstain_on_ungrounded: bool = True
 
 
 class QueryTransform(BaseModel):

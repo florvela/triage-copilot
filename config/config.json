@@ -32,7 +32,10 @@
     "cross_verify": false,
     "verify_samples": 3,
     "contract_net": false,
-    "incident_response": false
+    "incident_response": false,
+    "max_grounding_retries": 1,
+    "grounding_retry_retrieve": true,
+    "abstain_on_ungrounded": true
   },
   "eval": {
     "ks": [5, 10]
