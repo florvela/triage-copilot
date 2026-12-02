@@ -11,6 +11,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from triage_copilot.config import Settings
+from triage_copilot.graph.build import build_corpus_graph
+from triage_copilot.graph.store import InMemoryGraphStore
 from triage_copilot.investigation.models import Section
 from triage_copilot.rag.indexing import RagStore, build_store
 
@@ -74,6 +76,10 @@ def parse_document(path: Path) -> list[Section]:
                     "seccion": heading,
                     "pagina": page,
                     "version": front.get("version", ""),
+                    # Document validity/generation dates from the front-matter, kept
+                    # separate from the file's mtime (which is never used for freshness).
+                    "created_date": front.get("created_date", ""),
+                    "valid_until": front.get("valid_until", ""),
                     "fuente": front.get("fuente", ""),
                     "tecnicas": front.get("tecnicas", []),
                 },
@@ -95,3 +101,8 @@ def load_store(
 ) -> RagStore:
     """Parse the markdown corpus and build the retrieval store (local adapter)."""
     return build_store(parse_corpus(corpus_dir), settings, cache_dir=cache_dir)
+
+
+def load_graph(corpus_dir: str | Path = "corpus") -> InMemoryGraphStore:
+    """Build the knowledge graph from the corpus (deterministic, no LLM)."""
+    return build_corpus_graph(parse_corpus(corpus_dir))

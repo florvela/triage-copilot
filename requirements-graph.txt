@@ -1,0 +1,12 @@
+# Optional: knowledge-graph / GraphRAG accelerators. NOT required for the app or tests —
+# the graph subsystem runs on a pure-Python in-memory store and a pure-Python community
+# detector when these are absent. Install with:  pip install -r requirements-graph.txt
+#
+# networkx         - graph export + greedy-modularity community fallback
+# python-igraph    - graph backend for Leiden
+# leidenalg        - Leiden community detection (the algorithm GraphRAG uses)
+# python-louvain   - Louvain community detection (fallback when Leiden is unavailable)
+networkx==3.4.2
+python-igraph==0.11.8
+leidenalg==0.10.2
+python-louvain==0.16

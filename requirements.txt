@@ -18,5 +18,18 @@ PyYAML==6.0.3
 # LLM agents (local, via Ollama HTTP)
 requests==2.32.3
 
+# LLM backend: LangChain over Ollama (default LLM_BACKEND=langchain)
+langchain-core>=0.3,<0.4
+langchain-ollama>=0.2,<0.4
+
+# Run tracing (local, file-based ./mlruns; inspect with `mlflow ui`)
+mlflow==2.22.5
+# mlflow 2.22.5's SQL store imports a symbol removed in SQLAlchemy 2.1; keep it on 2.0.x.
+SQLAlchemy<2.1
+# mlflow 2.22.5 tracing breaks on OpenTelemetry >=1.36 (SpanProcessor lost `_shutdown`), which
+# leaves traces stuck "in progress". Pin OTel to 1.35.x so spans close (status OK) in the UI.
+opentelemetry-api<1.36
+opentelemetry-sdk<1.36
+
 # Tests
 pytest==8.3.4

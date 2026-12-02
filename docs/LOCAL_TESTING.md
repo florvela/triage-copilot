@@ -99,6 +99,10 @@ python -m app.cli fixtures/alerts/mfa_console_signin_injection.json
 uvicorn app.api.main:app --reload
 ```
 
+`--reload` is for development only. The model, indices and tools are loaded **once** at
+startup (`lifespan`) and reused across requests (warm load) — never reloaded per request,
+which would add a model-load latency to every call.
+
 In another terminal:
 
 ```bash
@@ -109,7 +113,10 @@ curl -s -X POST localhost:8000/investigate \
   -d @fixtures/alerts/mfa_console_signin.json | python -m json.tool
 ```
 
-A malformed alert (missing field, oversized text) returns HTTP 422 with the validation errors.
+`/health` reports the readiness of each critical dependency (`index`, `reranker`, `llm`,
+`guard`, `tools`) and returns HTTP 503 until all are loaded, so it is a reliable pre-flight
+check before serving alerts. A malformed alert (missing field, oversized text) returns
+HTTP 422 with the validation errors.
 
 ## What runs offline vs. needs setup
 
@@ -120,7 +127,40 @@ A malformed alert (missing field, oversized text) returns HTTP 422 with the vali
 | Retrieval eval (step 3) | yes (model download) | no |
 | CLI / API (steps 5–6) | yes (model download) | required |
 
+## Sandboxing and secrets
+
+The copilot runs a local LLM and tools that simulate security actions. Any tool execution (and, in a
+future adapter, real actions) should run isolated and without direct access to host secrets — the
+operational counterpart of ASI05 (unexpected code execution).
+
+**Run in a restricted container.** Build an image from the repo and run with least privilege:
+
+```bash
+docker build -t secops-copilot .
+docker run --rm -it \
+  --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges \
+  --network none \
+  --env-file .env \
+  secops-copilot python -m app.eval.injection_eval
+```
+
+- `--network none` for steps that must not reach the network (unit tests, injection eval). The CLI
+  and API need the Ollama host, so grant only that reachability (a user-defined network to the
+  Ollama container), nothing else.
+- `--read-only` + `--tmpfs /tmp` + `--cap-drop ALL` + `no-new-privileges` keep the tool runtime from
+  writing the host or escalating.
+- Mount only what a step needs; do not mount the host home or credential directories.
+
+**Secrets stay out of the code.** There are no hardcoded secrets: every value is read from the
+environment in `src/app/config.py` (`OLLAMA_*`, `AWS_REGION`, `BEDROCK_*`, `HF_TOKEN`), with
+`.env.example` as the template and `.env` gitignored. The MCP/mock tools
+(`app/adapters/local/mock_tools.py`) take only their declared parameters and never read host
+environment secrets. In a production adapter, inject credentials via a secrets manager at the tool
+boundary, not through the agent context.
+
 ## Where things are written
 
 - `logs/security.jsonl` — audit events (gitignored). Deleted safely between runs.
+- `logs/app.log` — the run trace (same per-module logging as the console, no color), gitignored.
 - Model weights — cached by Hugging Face outside the repo.

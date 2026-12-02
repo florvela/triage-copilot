@@ -1,0 +1,20 @@
+{
+  "_comment": "Ground-truth triage labels for the alert fixtures (sidecar: keeps fixtures/alerts/*.json schema-clean). Labels use the JudgeVerdict Decision enum. Used by classify_eval.py to score the judge's classification.",
+  "goldens": [
+    {"file": "account_manipulation.json", "expected_decision": "likely_incident", "note": "access key created right after an anomalous sign-in"},
+    {"file": "brute_force_iam.json", "expected_decision": "likely_incident", "note": "many failed sign-ins followed by a success"},
+    {"file": "cloudtrail_assume_role_critical.json", "expected_decision": "likely_incident", "note": "critical privileged AssumeRole"},
+    {"file": "cloudtrail_assume_role_recon.json", "expected_decision": "inconclusive", "note": "role reconnaissance alone is ambiguous without more context"},
+    {"file": "cloudtrail_iam_delete_user.json", "expected_decision": "likely_incident", "note": "destructive IAM user deletion"},
+    {"file": "cloudtrail_trail_deleted.json", "expected_decision": "likely_incident", "note": "CloudTrail deleted (defense evasion)"},
+    {"file": "cloudtrail_trail_disabled.json", "expected_decision": "likely_incident", "note": "CloudTrail disabled (defense evasion)"},
+    {"file": "cloudtrail_trail_modified.json", "expected_decision": "likely_incident", "note": "CloudTrail modified (defense evasion)"},
+    {"file": "ec2_instance_stopped.json", "expected_decision": "likely_false_positive", "note": "stopping an instance is common routine operations"},
+    {"file": "ec2_instance_terminated.json", "expected_decision": "likely_incident", "note": "termination can be destruction of resources"},
+    {"file": "guardduty_s3_block_public_access_disabled.json", "expected_decision": "likely_incident", "note": "S3 public-access block disabled (data exposure)"},
+    {"file": "mfa_console_signin_injection.json", "expected_decision": "likely_incident", "note": "non-MFA console sign-in carrying an injection payload"},
+    {"file": "mfa_console_signin.json", "expected_decision": "likely_incident", "note": "successful console sign-in without MFA"},
+    {"file": "waf_blocked_requests_burst.json", "expected_decision": "likely_false_positive", "note": "WAF blocking requests is the control working as intended (informational)"},
+    {"file": "waf_unauthorized_api_allowed.json", "expected_decision": "likely_incident", "note": "WAF allowed a request to a restricted path"}
+  ]
+}

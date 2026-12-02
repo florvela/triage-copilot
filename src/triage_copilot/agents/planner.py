@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import dataclass
+
+from pydantic import BaseModel, Field
 
 from triage_copilot.llm.client import LLMUnavailable, LocalLLM
 from triage_copilot.prompts.planner import SYSTEM as _SYSTEM
@@ -10,12 +11,14 @@ from triage_copilot.prompts.planner import SYSTEM as _SYSTEM
 logger = logging.getLogger(__name__)
 
 
-@dataclass
-class Plan:
+class Plan(BaseModel):
     needs_retrieval: bool
-    tecnicas: list[str]
-    subquestions: list[str]
-    remediation: list[str]
+    tecnicas: list[str] = Field(default_factory=list)
+    subquestions: list[str] = Field(default_factory=list)
+    remediation: list[str] = Field(default_factory=list)
+    # Partial-order dependencies between subquestions: ``{i: [j, ...]}`` means subquestion i
+    # must run after j. Empty (the default) means every subquestion is independent.
+    dependencies: dict[int, list[int]] = Field(default_factory=dict)
 
 
 class Planner:
@@ -37,6 +40,28 @@ class Planner:
             subquestions=subs,
             remediation=remediation,
         )
+
+    def plan_candidates(self, alert: dict, n: int) -> list[Plan]:
+        """Produce up to ``n`` distinct candidate plans (Tree-of-Thoughts).
+
+        Each call re-samples the planner; identical subquestion sets are de-duplicated so the
+        ranker only sees genuinely different candidates. Raises if none could be produced.
+        """
+        plans: list[Plan] = []
+        seen: set[tuple[str, ...]] = set()
+        for _ in range(max(1, n)):
+            try:
+                plan = self.plan(alert)
+            except LLMUnavailable:
+                continue
+            key = tuple(plan.subquestions)
+            if key in seen:
+                continue
+            seen.add(key)
+            plans.append(plan)
+        if not plans:
+            raise LLMUnavailable("planner: no candidate plans produced")
+        return plans
 
     def _default_remediation(self, alert: dict) -> str:
         return f"Remediation and response steps for: {alert.get('description', 'this alert')}"

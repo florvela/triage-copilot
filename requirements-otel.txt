@@ -1,0 +1,10 @@
+# Optional: OpenTelemetry tracing (spans per agent). Set OTEL_TRACING=1 to enable.
+# NOT required for the app or tests. By default spans print to the console exporter, so there
+# is no collector and no API key. Export to a self-hosted LangFuse (or any OTLP collector) by
+# setting OTEL_EXPORTER_OTLP_ENDPOINT and installing the OTLP exporter extra below.
+# Install with:  pip install -r requirements-otel.txt
+opentelemetry-sdk>=1.20,<2.0
+opentelemetry-api>=1.20,<2.0
+
+# Optional OTLP/HTTP exporter for a local LangFuse / collector (no keys for a local endpoint):
+# opentelemetry-exporter-otlp-proto-http>=1.20,<2.0

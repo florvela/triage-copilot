@@ -1,0 +1,12 @@
+{
+  "project_name": "SecOps RAG Copilot",
+  "project_slug": "{{ cookiecutter.project_name.lower().replace(' ', '-') }}",
+  "package_name": "{{ cookiecutter.project_slug.replace('-', '_') }}",
+  "llm_provider": ["ollama", "bedrock"],
+  "use_rag": ["hybrid", "dense", "none"],
+  "vector_store": ["faiss", "numpy", "pinecone"],
+  "use_memory": ["yes", "no"],
+  "agent_or_graph": ["multiagent", "single"],
+  "interface": ["cli", "api", "both"],
+  "use_mcp": ["yes", "no"]
+}

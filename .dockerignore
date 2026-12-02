@@ -1,0 +1,7 @@
+.env
+.venv
+logs
+notas
+.git
+__pycache__
+*.pyc

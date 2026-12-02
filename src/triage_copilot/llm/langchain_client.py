@@ -7,16 +7,21 @@ class LangChainLLM:
     """LLM backend built on LangChain. Uses ChatOllama by default so it stays local,
     but through LangChain the chat model can be swapped for any provider."""
 
-    def __init__(self, base_url: str, model: str, temperature: float = 0.2) -> None:
+    def __init__(
+        self, base_url: str, model: str, temperature: float = 0.2, seed: int | None = None
+    ) -> None:
         try:
             from langchain_ollama import ChatOllama
         except ImportError as exc:
             raise LLMUnavailable(
                 "LangChain backend requires 'langchain-ollama' (see requirements-langchain.txt)"
             ) from exc
-        self._model = ChatOllama(base_url=base_url, model=model, temperature=temperature)
+        kwargs = {"base_url": base_url, "model": model, "temperature": temperature}
+        if seed is not None:
+            kwargs["seed"] = seed
+        self._model = ChatOllama(**kwargs)
 
-    def generate(self, prompt: str, system: str | None = None, temperature: float = 0.2) -> str:
+    def generate(self, prompt: str, system: str | None = None, temperature: float | None = None) -> str:
         from langchain_core.messages import HumanMessage, SystemMessage
 
         messages = []

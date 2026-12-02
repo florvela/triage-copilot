@@ -1,0 +1,37 @@
+{
+  "name": "triage",
+  "entry": "planner",
+  "steps": [
+    {
+      "name": "planner",
+      "agent": "planner",
+      "next": "investigator",
+      "on": {},
+      "description": "decompose the alert"
+    },
+    {
+      "name": "investigator",
+      "agent": "investigator",
+      "next": "judge",
+      "on": {},
+      "description": "retrieve evidence (RAG)"
+    },
+    {
+      "name": "judge",
+      "agent": "judge",
+      "next": null,
+      "on": {
+        "evidence_weak": "investigator",
+        "verdict_ready": "remediator"
+      },
+      "description": "ground + classify the evidence"
+    },
+    {
+      "name": "remediator",
+      "agent": "remediator",
+      "next": null,
+      "on": {},
+      "description": "propose + gate response actions"
+    }
+  ]
+}

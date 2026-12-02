@@ -1,0 +1,4 @@
+# Optional: local, file-based run tracing (MLflow). Not required for the app or tests.
+# Install with:  pip install -r requirements-mlflow.txt
+# Then inspect runs with:  mlflow ui   (opens the local ./mlruns store, no API key, no network)
+mlflow==2.22.5

@@ -33,3 +33,14 @@ def test_unique_ids():
 
 def test_short_section_single_chunk():
     assert len(chunk_section(_section(10), 200, 60)) == 1
+
+
+def test_chunk_inherits_document_metadata():
+    chunks = chunk_section(_section(500), max_tokens=200, overlap=60)
+    assert len(chunks) >= 2
+    for index, chunk in enumerate(chunks):
+        # Document-level metadata is inherited; chunk-level metadata is added per chunk.
+        assert chunk.metadata["doc_id"] == "d"
+        assert chunk.metadata["fuente"] == "mitre"
+        assert chunk.metadata["pagina"] == 1
+        assert chunk.metadata["chunk_index"] == index

@@ -20,16 +20,23 @@ dependencies = [
     "pdfplumber==0.11.4",
     "PyYAML==6.0.3",
     "requests==2.32.3",
+    # LLM backend: LangChain over Ollama (default LLM_BACKEND=langchain).
+    "langchain-core>=0.3,<0.4",
+    "langchain-ollama>=0.2,<0.4",
+    # Run tracing (local, file-based ./mlruns).
+    "mlflow==2.22.5",
+    # mlflow 2.22.5's SQL store imports a symbol removed in SQLAlchemy 2.1; keep it on 2.0.x.
+    "SQLAlchemy<2.1",
+    # mlflow 2.22.5 tracing breaks on OpenTelemetry >=1.36 (traces stuck "in progress"); pin 1.35.x.
+    "opentelemetry-api<1.36",
+    "opentelemetry-sdk<1.36",
 ]
 
 [project.optional-dependencies]
-# LangChain LLM backend (set LLM_BACKEND=langchain). Mirrors requirements-langchain.txt.
-langchain = [
-    "langchain-core>=0.3,<0.4",
-    "langchain-ollama>=0.2,<0.4",
-]
 dev = [
     "pytest==8.3.4",
+    # Property-based testing (optional; tests/test_properties.py skips if absent).
+    "hypothesis>=6.100,<7",
 ]
 
 [project.scripts]

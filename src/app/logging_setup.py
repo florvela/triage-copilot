@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from pathlib import Path
 
 _RESET = "\033[0m"
 _COLORS = {
@@ -44,7 +45,7 @@ class ColorFormatter(logging.Formatter):
         return f"{color}{line}{_RESET}"
 
 
-def configure_logging(level: int) -> None:
+def configure_logging(level: int, log_dir: str | Path | None = None) -> None:
     use_color = sys.stderr.isatty() and os.environ.get("NO_COLOR") is None
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(ColorFormatter(use_color))
@@ -53,6 +54,17 @@ def configure_logging(level: int) -> None:
     root.handlers.clear()
     root.addHandler(handler)
     root.setLevel(level)
+
+    # Persist the trace to a file (never colored) so a run leaves an auditable log.
+    if log_dir is not None:
+        try:
+            path = Path(log_dir)
+            path.mkdir(parents=True, exist_ok=True)
+            file_handler = logging.FileHandler(path / "app.log", encoding="utf-8")
+            file_handler.setFormatter(ColorFormatter(use_color=False))
+            root.addHandler(file_handler)
+        except OSError:
+            root.warning("could not open log file in %s; logging to stderr only", log_dir)
 
     # Keep library chatter out of the way so the agent trace stands out.
     for noisy in ("sentence_transformers", "transformers", "httpx", "urllib3"):
