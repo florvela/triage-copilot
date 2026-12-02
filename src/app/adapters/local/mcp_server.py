@@ -2,9 +2,11 @@
 
 This lets the tools be consumed by any MCP client (a desktop app, an IDE, a custom
 agent) or fronted by an MCP gateway. It is optional and not on the default runtime
-path — the orchestrator calls the registry in-process. Requires FastMCP:
+path — the orchestrator calls the registry in-process unless REMEDIATION_VIA_MCP is
+set. Requires the MCP SDK (FastMCP lives in ``mcp.server.fastmcp`` in mcp 1.x; mcp 2.x
+renamed it, so pin below 2):
 
-    pip install fastmcp
+    pip install "mcp<2"
     python -m app.adapters.local.mcp_server   # starts a stdio MCP server
 """
 
@@ -114,8 +116,8 @@ def build_mcp_server(registry: ToolRegistry | None = None, corpus_dir: str | Pat
         from mcp.server.fastmcp import FastMCP
     except ImportError as exc:  # pragma: no cover - optional dependency
         raise RuntimeError(
-            "FastMCP is not installed. Run `pip install fastmcp` to serve the "
-            "remediation tools over MCP."
+            "The MCP SDK is not installed (or is mcp 2.x, which moved FastMCP). "
+            'Run `pip install "mcp<2"` to serve the remediation tools over MCP.'
         ) from exc
 
     registry = registry or build_default_registry()
@@ -125,6 +127,9 @@ def build_mcp_server(registry: ToolRegistry | None = None, corpus_dir: str | Pat
         raise RuntimeError(f"refusing to publish tools with suspicious descriptions: {offending}")
     server = FastMCP("secops-remediation")
     for tool in registry.all():
+        # FastMCP infers the schema from ``tool.run(args)``, so each tool takes a single
+        # object argument ``args`` holding the tool's own fields (``{"ip": ...}``). Clients
+        # call it as ``call_tool(name, {"args": {...}})``.
         server.add_tool(
             tool.run,
             name=tool.name,

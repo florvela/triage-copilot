@@ -1,0 +1,7 @@
+# Optional: expose the remediation tools over MCP (app/adapters/local/mcp_server.py) and let
+# the orchestrator route tool calls through them with REMEDIATION_VIA_MCP=1. NOT required for
+# the app or tests — the default runtime calls the in-process registry.
+#
+# FastMCP lives in `mcp.server.fastmcp` in mcp 1.x; mcp 2.x renamed it to MCPServer, so pin <2.
+# Install with:  pip install -r requirements-mcp.txt
+mcp>=1,<2

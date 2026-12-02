@@ -40,8 +40,16 @@ async def lifespan(app: FastAPI):
     _state["llm"] = build_llm(settings)
     _state["guard"] = InjectionGuard(threshold=settings.pipeline.injection_guard.threshold)
     _state["audit"] = AuditLog(settings.log_dir)
-    _state["tools"] = build_default_registry()
+    _state["mcp_bridge"] = None
+    if os.getenv("REMEDIATION_VIA_MCP", "0") not in ("0", "", "false", "False"):
+        from app.adapters.local.mcp_client_tools import build_mcp_registry
+
+        _state["tools"], _state["mcp_bridge"] = build_mcp_registry()
+    else:
+        _state["tools"] = build_default_registry()
     yield
+    if _state.get("mcp_bridge") is not None:
+        _state["mcp_bridge"].stop()
     _state.clear()
 
 

@@ -77,7 +77,16 @@ def main() -> None:
     llm = build_llm(settings)
     guard = InjectionGuard(threshold=settings.pipeline.injection_guard.threshold)
     audit = AuditLog(settings.log_dir)
-    tools = build_default_registry()
+    # Remediation tools: in-process registry by default. With REMEDIATION_VIA_MCP set, route
+    # every tool call through the MCP server (stdio round trip); the actions stay simulated.
+    mcp_bridge = None
+    if os.getenv("REMEDIATION_VIA_MCP", "0") not in ("0", "", "false", "False"):
+        logger.info("routing remediation tools through the MCP server (stdio)...")
+        from app.adapters.local.mcp_client_tools import build_mcp_registry
+
+        tools, mcp_bridge = build_mcp_registry()
+    else:
+        tools = build_default_registry()
 
     # Optional memory layers (both default OFF in config): a session checkpointer for short-term
     # continuity across turns, and a per-user evolutionary store for cross-investigation recall.
@@ -156,6 +165,8 @@ def main() -> None:
     finally:
         # Force MLflow's async trace export to finish before the process exits.
         flush_traces(enabled=mlflow_enabled)
+        if mcp_bridge is not None:
+            mcp_bridge.stop()
 
 
 if __name__ == "__main__":
