@@ -80,10 +80,11 @@ def retrieve_stages(
     tecnicas: list[str] | None = None,
     fuentes: list[str] | None = None,
     top_final: int | None = None,
+    graph=None,
 ) -> tuple[list[Chunk], list[ScoredChunk]]:
     """Return the fused candidates (pre re-ranking) and the reranked result (post)."""
     limit = top_final if top_final is not None else cfg.retrieval.top_final
-    candidates = _fused_candidates(store, query, cfg, tecnicas, fuentes)
+    candidates = _fused_candidates(store, query, cfg, tecnicas, fuentes, graph=graph)
     ranked = reranker.rerank(query, candidates, limit, cfg.retrieval.per_doc_cap)
     post = [ScoredChunk(chunk=chunk, score=score) for chunk, score in ranked]
     return candidates, post

@@ -67,7 +67,12 @@ class QueryTransformer:
             doc = self._hyde(query)
             if doc:
                 queries.append(doc)
-        return _dedup(queries)
+        expanded = _dedup(queries)
+        if expanded != [query]:
+            logger.info("query transform: %r -> %d queries", query, len(expanded))
+            for i, q in enumerate(expanded):
+                logger.info("  [%d] %s", i, q)
+        return expanded
 
     def _rewrite(self, query: str) -> str:
         try:

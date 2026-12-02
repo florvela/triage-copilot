@@ -6,7 +6,7 @@ accounts, secrets) that must not reach the generative LLM in the clear.
 
 Implemented in `src/triage_copilot/validation/pii.py` and wired into the orchestrator behind
 `pii.enabled` (default **OFF** — the alert, event and context reach the LLM exactly as
-before). The LangGraph engine (non-default) does not apply it.
+before).
 
 ## Anonymization behind reference tokens
 

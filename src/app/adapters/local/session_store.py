@@ -2,8 +2,8 @@
 
 File-based (one JSON per ``thread_id``) and SQLite backends, both local and dependency-free.
 They implement the core ``SessionCheckpointer`` protocol; the in-memory backend ships with the
-core module. A LangGraph checkpointer could be swapped in behind the same protocol without
-touching the orchestrator.
+core module. An external/durable checkpointer could be swapped in behind the same protocol
+without touching the orchestrator.
 """
 
 from __future__ import annotations

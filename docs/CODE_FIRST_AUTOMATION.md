@@ -19,7 +19,7 @@ planner ──► investigator ──► judge ──(verdict_ready)──► re
 the single source of truth for phases and transitions: every target exists, the agent set matches
 the graph nodes, and each conditional edge corresponds to a declared statechart transition — so
 the declared flow cannot drift from the executable graph or invent transitions the state model
-forbids. It is advisory/additive: the orchestrator and LangGraph builder remain the executors.
+forbids. It is advisory/additive: the orchestrator remains the executor.
 
 ```bash
 python -m triage_copilot.investigation.flow_dsl config/flow.json   # prints + validates, exit 1 if invalid

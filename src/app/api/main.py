@@ -11,7 +11,7 @@ from app.config import get_settings
 from triage_copilot.validation.injection_guard import InjectionGuard
 from triage_copilot.validation.input_validation import validate_alert
 from triage_copilot.rag.indexing import build_reranker
-from app.adapters.local.corpus_loader import load_store
+from app.adapters.local.corpus_loader import load_graph, load_store
 from app.adapters.local.mock_tools import build_default_registry
 from app.adapters.local.audit import AuditLog
 from app.adapters.local.mlflow_tracer import build_span_provider
@@ -36,6 +36,7 @@ async def lifespan(app: FastAPI):
     _state["settings"] = settings
     _state["store"] = load_store(settings)
     _state["reranker"] = build_reranker(settings)
+    _state["graph"] = load_graph() if settings.pipeline.graph.retrieval_enabled else None
     _state["llm"] = build_llm(settings)
     _state["guard"] = InjectionGuard(threshold=settings.pipeline.injection_guard.threshold)
     _state["audit"] = AuditLog(settings.log_dir)
@@ -101,6 +102,7 @@ def investigate(payload: dict) -> dict:
         _state["guard"],
         _state["audit"],
         tools=_state["tools"],
+        graph=_state["graph"],
     )
     return {
         "report": result.report,

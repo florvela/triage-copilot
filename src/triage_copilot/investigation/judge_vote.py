@@ -2,7 +2,7 @@
 
 The judge proposes one decision plus a rubric of criterion scores. Rather than trust that
 single monolithic judgment, this layer treats each rubric criterion as an independent voter
-that casts a weighted score (a bid) for the proposed decision, and optionally folds in a panel
+that casts a weighted score for the proposed decision, and optionally folds in a panel
 of judge samples that each cast a majority vote. The ballots are aggregated by a configurable
 rule (weighted score, criterion majority, or both) into a consensus signal. When the voters do
 not reach consensus the case is marked inconclusive and the response confidence is capped so a
@@ -75,7 +75,7 @@ class CoordinatedDecision:
 
 
 def weighted_score(signals: Mapping[str, float], weights: Mapping[str, float]) -> float:
-    """Normalized weighted mean of ``signals`` using ``weights`` (shared with assignment)."""
+    """Normalized weighted mean of ``signals`` using ``weights``."""
     total_w = sum(weights.get(k, 0.0) for k in signals)
     if total_w <= 0:
         return 0.0

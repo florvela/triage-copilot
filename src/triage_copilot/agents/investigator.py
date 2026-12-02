@@ -35,12 +35,14 @@ class Investigator:
         cfg: PipelineConfig,
         guard: InjectionGuard,
         transformer=None,
+        graph=None,
     ) -> None:
         self._store = store
         self._reranker = reranker
         self._cfg = cfg
         self._guard = guard
         self._transformer = transformer
+        self._graph = graph
 
     def investigate(
         self,
@@ -56,6 +58,7 @@ class Investigator:
             tecnicas=tecnicas,
             fuentes=fuentes,
             transformer=self._transformer,
+            graph=self._graph,
         )
 
         clean: list[ScoredChunk] = []

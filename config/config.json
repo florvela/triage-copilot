@@ -23,7 +23,6 @@
     "max_tokens_segment": 512
   },
   "orchestration": {
-    "engine": "linear",
     "max_iterations": 3,
     "parallel_subquestions": false,
     "max_workers": 4,
@@ -31,7 +30,6 @@
     "plan_candidates": 1,
     "cross_verify": false,
     "verify_samples": 3,
-    "contract_net": false,
     "incident_response": false,
     "max_grounding_retries": 3,
     "grounding_retry_retrieve": true,
@@ -59,7 +57,7 @@
     "minimize": false
   },
   "graph": {
-    "retrieval_enabled": false,
+    "retrieval_enabled": true,
     "hops": 1,
     "top": 20,
     "seed_from_mitre": true,
@@ -69,14 +67,14 @@
     "summary_max_tokens": 800
   },
   "session_memory": {
-    "enabled": false,
+    "enabled": true,
     "backend": "file",
     "max_context_tokens": 1500,
     "recent_turns": 3,
     "summarize": true
   },
   "investigation_memory": {
-    "enabled": false,
+    "enabled": true,
     "k": 3,
     "technique_boost": 0.25
   }

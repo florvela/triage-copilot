@@ -7,7 +7,7 @@ from statistics import mean
 from app.config import get_settings
 from app.eval import metrics
 from triage_copilot.rag.indexing import build_reranker
-from app.adapters.local.corpus_loader import load_store
+from app.adapters.local.corpus_loader import load_graph, load_store
 from triage_copilot.investigation.models import Chunk
 from triage_copilot.rag.hybrid import ScoredChunk, retrieve_stages
 
@@ -30,9 +30,12 @@ def _docs_from_scored(scored: list[ScoredChunk]) -> list[str]:
     return _unique_docs([s.chunk.doc_id for s in scored])
 
 
-def evaluate(use_filter: bool = False) -> dict[str, float]:
+def evaluate(use_filter: bool = False, graph=None) -> dict[str, float]:
     settings = get_settings()
     cfg = settings.pipeline
+    # The graph branch fires only when a graph is supplied AND the flag is on; drive both
+    # from the single ``graph`` argument so each call is an explicit with/without comparison.
+    cfg.graph.retrieval_enabled = graph is not None
     store = load_store(settings)
     reranker = build_reranker(settings)
     goldens = json.loads(Path(GOLDENS_PATH).read_text(encoding="utf-8"))
@@ -44,7 +47,7 @@ def evaluate(use_filter: bool = False) -> dict[str, float]:
     for case in goldens:
         tecnicas = case.get("tecnicas") if use_filter else None
         pre_chunks, post_scored = retrieve_stages(
-            store, reranker, case["query"], cfg, tecnicas=tecnicas, top_final=k_retrieve
+            store, reranker, case["query"], cfg, tecnicas=tecnicas, top_final=k_retrieve, graph=graph
         )
         pre = _docs_from_chunks(pre_chunks)
         post = _docs_from_scored(post_scored)
@@ -73,10 +76,15 @@ def _print_table(summary: dict[str, float]) -> None:
 
 
 def main() -> None:
-    print("Baseline (no metadata filter):")
-    _print_table(evaluate(use_filter=False))
-    print("\nWith MITRE technique filter:")
-    _print_table(evaluate(use_filter=True))
+    graph = load_graph()
+    print("Baseline (no metadata filter) — without GraphRAG:")
+    _print_table(evaluate(use_filter=False, graph=None))
+    print("\nBaseline (no metadata filter) — with GraphRAG:")
+    _print_table(evaluate(use_filter=False, graph=graph))
+    print("\nWith MITRE technique filter — without GraphRAG:")
+    _print_table(evaluate(use_filter=True, graph=None))
+    print("\nWith MITRE technique filter — with GraphRAG:")
+    _print_table(evaluate(use_filter=True, graph=graph))
 
 
 if __name__ == "__main__":

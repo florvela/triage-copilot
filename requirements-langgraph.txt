@@ -1,5 +1,0 @@
-# Optional: enables the LangGraph orchestration engine (set orchestration.engine to
-# "langgraph" in config/config.json). NOT required for the app or tests — the default
-# "linear" engine runs the synchronous orchestrator and needs none of these.
-# Install with:  pip install -r requirements-langgraph.txt
-langgraph>=0.2,<0.4

@@ -4,9 +4,9 @@ The planner -> investigator -> judge -> remediator flow (with the judge's condit
 to the investigator) is expressed as a declarative :class:`FlowSpec` that round-trips to JSON
 (``config/flow.json``). This is the "flows as explicit contracts" idea: the topology is
 versionable data a reviewer can read, and :func:`validate_flow` checks it against the statechart
-(the single source of truth for phases/transitions) so the declared flow and the executable graph
-cannot drift. It is advisory and additive — it documents and validates the flow; the orchestrator
-and the LangGraph builder stay the executors.
+(the single source of truth for phases/transitions) so the declared flow and the executable
+pipeline cannot drift. It is advisory and additive — it documents and validates the flow; the
+orchestrator stays the executor.
 """
 
 from __future__ import annotations

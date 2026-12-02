@@ -24,9 +24,8 @@ On the next turn the summary plus the kept turns are injected into the report pr
 The core defines a `SessionCheckpointer` protocol (`load`/`save`) and an in-memory backend
 (`triage_copilot/investigation/session_memory.py`). File (one JSON per thread) and SQLite backends
 are adapters (`app/adapters/local/session_store.py`), selected by `session_memory.backend`
-(`memory` | `file` | `sqlite`). A LangGraph checkpointer can be swapped in behind the same
-protocol without touching the orchestrator; the LangGraph engine stays optional and the linear
-path is unaffected.
+(`memory` | `file` | `sqlite`). An external/durable checkpointer can be swapped in behind the
+same protocol without touching the orchestrator.
 
 ## Config
 

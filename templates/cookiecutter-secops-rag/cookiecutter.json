@@ -6,7 +6,7 @@
   "use_rag": ["hybrid", "dense", "none"],
   "vector_store": ["faiss", "numpy", "pinecone"],
   "use_memory": ["yes", "no"],
-  "agent_or_graph": ["multiagent", "single", "langgraph"],
+  "agent_or_graph": ["multiagent", "single"],
   "interface": ["cli", "api", "both"],
   "use_mcp": ["yes", "no"]
 }

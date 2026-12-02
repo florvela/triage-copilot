@@ -11,7 +11,7 @@ class LLMUnavailable(RuntimeError):
 
 @runtime_checkable
 class LLMClient(Protocol):
-    def generate(self, prompt: str, system: str | None = None, temperature: float = 0.2) -> str: ...
+    def generate(self, prompt: str, system: str | None = None, temperature: float | None = None) -> str: ...
 
     def generate_json(self, prompt: str, system: str | None = None): ...
 
@@ -25,22 +25,34 @@ def _extract_json(raw: str):
 
 
 class LocalLLM:
-    def __init__(self, base_url: str, model: str, timeout: int = 120) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        timeout: int = 120,
+        temperature: float = 0.2,
+        seed: int | None = None,
+    ) -> None:
         self._url = base_url.rstrip("/") + "/api/generate"
         self._model = model
         self._timeout = timeout
+        self._temperature = temperature
+        self._seed = seed
 
-    def generate(self, prompt: str, system: str | None = None, temperature: float = 0.2) -> str:
+    def generate(self, prompt: str, system: str | None = None, temperature: float | None = None) -> str:
         try:
             import requests
         except ImportError as exc:
             raise LLMUnavailable("requests is not installed") from exc
 
+        options = {"temperature": self._temperature if temperature is None else temperature}
+        if self._seed is not None:
+            options["seed"] = self._seed
         payload = {
             "model": self._model,
             "prompt": prompt,
             "stream": False,
-            "options": {"temperature": temperature},
+            "options": options,
         }
         if system:
             payload["system"] = system
@@ -58,10 +70,12 @@ class LocalLLM:
 
 
 def _make_client(backend: str, settings, model: str) -> LLMClient:
+    temperature = getattr(settings.llm, "temperature", 0.2)
+    seed = getattr(settings.llm, "seed", None)
     if backend == "langchain":
         from triage_copilot.llm.langchain_client import LangChainLLM
 
-        return LangChainLLM(settings.llm.base_url, model)
+        return LangChainLLM(settings.llm.base_url, model, temperature=temperature, seed=seed)
     if backend == "litellm":
         from triage_copilot.llm.litellm_client import LiteLLMClient
 
@@ -71,7 +85,7 @@ def _make_client(backend: str, settings, model: str) -> LLMClient:
             gateway_url=getattr(settings.llm, "gateway_url", None),
             api_key=getattr(settings.llm, "gateway_key", None),
         )
-    return LocalLLM(settings.llm.base_url, model)
+    return LocalLLM(settings.llm.base_url, model, temperature=temperature, seed=seed)
 
 
 def _build_bedrock(settings, model: str):

@@ -1,11 +1,10 @@
 """Hierarchical statechart for the investigation flow (executable documentation).
 
-The agent flow is a statechart, not a flat FSM: each main phase (a graph node) owns a set of
-substates, and transitions are driven by explicit events — including the failure/edge events
-(a blocked action, a tool timeout, inconsistent data) that would otherwise be scattered as ad
-hoc branches. This module is the single source of truth for the state set; :mod:`graph` maps
-each graph-driving phase 1:1 to a LangGraph node and validates the correspondence at build
-time, so the statechart and the executable graph cannot silently drift apart.
+The agent flow is a statechart, not a flat FSM: each main phase owns a set of substates, and
+transitions are driven by explicit events — including the failure/edge events (a blocked
+action, a tool timeout, inconsistent data) that would otherwise be scattered as ad hoc
+branches. This module is the single source of truth for the state set, so the documented
+phases and the orchestrator's stages cannot silently drift apart.
 """
 
 from __future__ import annotations
@@ -59,7 +58,7 @@ TRANSITIONS: tuple[tuple[Phase, Event, Phase], ...] = (
     (Phase.REMEDIATION, Event.ACTIONS_DONE, Phase.CLOSURE),
 )
 
-# Each graph-driving phase maps 1:1 to a LangGraph node name. CLOSURE is a substate of the
+# Each graph-driving phase maps 1:1 to an orchestration node name. CLOSURE is a substate of the
 # remediation node (logging/closure note), not a separate node, so it is not listed here.
 NODE_FOR_PHASE: dict[str, str] = {
     Phase.PLANNING.value: "planner",

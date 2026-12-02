@@ -45,8 +45,8 @@ performatives (Clase 6 T13) is not yet applied; payloads are dataclasses + hand-
 Deterministic supervisor decisions: skip retrieval (`needs_retrieval`), replan on weak evidence
 bounded by `max_iterations`, halt on marginal-gain convergence (`halting.py`) or budget
 (`budget.py`), and route every proposed action through **policy-as-code** (`policy.py`) plus
-**human approval** (`approval.py`). Gap: a vote/score aggregation in the judge (contract-net style,
-Clase 6 T14) is designed but not applied — the grounding verdict is a single LLM judgement today.
+**human approval** (`approval.py`). A vote/score aggregation in the judge (`judge_vote.py`,
+Clase 6 T14) can abstain when the rubric criteria do not reach consensus.
 
 ## 6. Testing and validation
 
@@ -66,6 +66,5 @@ not per-step.
 
 - Knowledge-graph environment layer and graph retriever — T01–T07 (new subsystem, deferred).
 - Typed inter-agent message contract (FIPA-ACL-style) — T13.
-- Vote/score aggregation in the judge (contract-net) — T14.
 - Per-step latency + external observability export — T17.
 - Graph-backed evolving memory of past investigations — T10.

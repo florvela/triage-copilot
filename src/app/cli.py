@@ -13,7 +13,7 @@ from app.adapters.local.approval import cli_approver
 from triage_copilot.validation.injection_guard import InjectionGuard
 from triage_copilot.validation.input_validation import validate_alert
 from triage_copilot.rag.indexing import build_reranker
-from app.adapters.local.corpus_loader import load_store
+from app.adapters.local.corpus_loader import load_graph, load_store
 from app.logging_setup import configure_logging
 from app.adapters.local.mock_tools import build_default_registry
 from app.adapters.local.audit import AuditLog
@@ -69,6 +69,10 @@ def main() -> None:
     store = load_store(settings)
     logger.info("loading cross-encoder re-ranker...")
     reranker = build_reranker(settings)
+    graph = None
+    if settings.pipeline.graph.retrieval_enabled:
+        logger.info("building knowledge graph (GraphRAG retrieval enabled)...")
+        graph = load_graph()
     logger.info("connecting to LLM backend (%s)...", settings.llm.backend)
     llm = build_llm(settings)
     guard = InjectionGuard(threshold=settings.pipeline.injection_guard.threshold)
@@ -117,6 +121,7 @@ def main() -> None:
                 checkpointer=checkpointer,
                 memory=memory,
                 user_id=args.user,
+                graph=graph,
             )
 
             print("\nCitations:")

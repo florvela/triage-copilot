@@ -32,11 +32,6 @@ class InjectionGuard(BaseModel):
 
 
 class Orchestration(BaseModel):
-    # Orchestration engine: "linear" runs the synchronous in-process orchestrator (default,
-    # unchanged behaviour); "langgraph" drives the same agents as a LangGraph state graph
-    # (optional dependency, see requirements-langgraph.txt). Falls back to "linear" with a
-    # clear warning when LangGraph is not installed.
-    engine: str = "linear"
     max_iterations: int
     # Minimum improvement in best evidence score between iterations; below it the loop
     # has converged (marginal gain) and halts early.
@@ -59,10 +54,6 @@ class Orchestration(BaseModel):
     # Default OFF; the deterministic decision layer stays the authority.
     cross_verify: bool = False
     verify_samples: int = 3
-    # Contract-Net assignment: route each subquestion to the best-fit specialist/tool by an
-    # affinity/cost bid, recording the awards. Default OFF and advisory: the single-agent flow
-    # is unchanged; when ON the assignment is logged and traced but retrieval still runs as-is.
-    contract_net: bool = False
     # Incident-response circuit breaker: on a critical detection (repeated injection) alert,
     # block the pending remediation and pause the session (simulated), rolling back any applied
     # destructive action via the saga. Default OFF => the normal flow is unchanged.
@@ -180,6 +171,10 @@ class LLMSettings(BaseModel):
     provider: str
     base_url: str
     model: str
+    # Sampling controls. For reproducible runs set temperature=0 and a fixed seed
+    # (LLM_TEMPERATURE=0, LLM_SEED=42). Defaults keep the previous behaviour.
+    temperature: float = 0.2
+    seed: int | None = None
     # Bedrock-only (ignored by the Ollama backends).
     region: str | None = None
     guardrail_id: str | None = None

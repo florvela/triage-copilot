@@ -80,6 +80,8 @@ def get_settings() -> Settings:
             provider=os.getenv("LLM_PROVIDER", "ollama"),
             base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             model=_llm_model(),
+            temperature=float(os.getenv("LLM_TEMPERATURE", "0.2")),
+            seed=int(os.environ["LLM_SEED"]) if os.getenv("LLM_SEED") else None,
             region=os.getenv("AWS_REGION") or os.getenv("BEDROCK_REGION"),
             guardrail_id=os.getenv("BEDROCK_GUARDRAIL_ID") or None,
             guardrail_version=os.getenv("BEDROCK_GUARDRAIL_VERSION") or None,
