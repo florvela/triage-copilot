@@ -12,6 +12,8 @@ authentication, provider routing, guardrails and observability.
 
 from __future__ import annotations
 
+import os
+
 from triage_copilot.investigation.tools import ToolRegistry
 
 # Role -> set of tool names exposed to that role. Destructive tools are granted only to a responder.
@@ -25,13 +27,23 @@ ROLE_TOOLS: dict[str, set[str]] = {
         "revoke_sessions",
         "disable_credential",
         "isolate_host",
+        "enable_credential",
+        "unblock_ip",
+        "restore_sessions",
+        "release_host",
     },
 }
 
 
 def allowed_tools_for_role(role: str, policy: dict[str, set[str]] | None = None) -> set[str]:
-    policy = policy or ROLE_TOOLS
+    if policy is None:
+        policy = ROLE_TOOLS
     return set(policy.get(role, set()))
+
+
+def configured_remediation_role() -> str:
+    """Return the operator-configured role for this local process."""
+    return os.getenv("REMEDIATION_ROLE", "analyst").strip()
 
 
 def filter_registry_for_role(

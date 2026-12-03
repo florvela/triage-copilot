@@ -13,6 +13,7 @@ from triage_copilot.validation.input_validation import validate_alert
 from triage_copilot.rag.indexing import build_reranker
 from app.adapters.local.corpus_loader import load_graph, load_store
 from app.adapters.local.mock_tools import build_default_registry
+from app.adapters.local.tool_access import configured_remediation_role, filter_registry_for_role
 from app.adapters.local.audit import AuditLog
 from app.adapters.local.mlflow_tracer import build_span_provider
 from app.adapters.local.otel_tracer import build_otel_provider
@@ -46,7 +47,9 @@ async def lifespan(app: FastAPI):
 
         _state["tools"], _state["mcp_bridge"] = build_mcp_registry()
     else:
-        _state["tools"] = build_default_registry()
+        _state["tools"] = filter_registry_for_role(
+            build_default_registry(), configured_remediation_role()
+        )
     yield
     if _state.get("mcp_bridge") is not None:
         _state["mcp_bridge"].stop()

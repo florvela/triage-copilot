@@ -1,3 +1,6 @@
+import pytest
+
+from app.adapters.local.mcp_client_tools import build_mcp_registry
 from app.adapters.local.mcp_server import (
     describe_server,
     list_prompts,
@@ -51,7 +54,8 @@ def test_default_tool_descriptions_are_clean():
     assert validate_registry(build_default_registry()) == {}
 
 
-def test_server_exposes_tools_resources_and_prompts(tmp_path):
+def test_server_exposes_tools_resources_and_prompts(tmp_path, monkeypatch):
+    monkeypatch.delenv("REMEDIATION_ROLE", raising=False)
     (tmp_path / "runbook_x.md").write_text("---\ndocumento: X\n---\n# Steps\nrotate keys", encoding="utf-8")
     described = describe_server(corpus_dir=tmp_path)
     assert set(described) == {"tools", "resources", "prompts"}
@@ -91,3 +95,22 @@ def test_poisoned_description_is_detected():
     )
     offending = validate_registry(registry)
     assert "block_ip" in offending
+
+
+def test_mcp_server_enforces_role_on_direct_call(monkeypatch):
+    pytest.importorskip("mcp.server.fastmcp")
+    monkeypatch.delenv("REMEDIATION_ROLE", raising=False)
+    registry, bridge = build_mcp_registry()
+    try:
+        assert set(registry.names()) == {"create_ticket", "notify"}
+        result = bridge.call("create_ticket", {"title": "Local test", "severity": "low"})
+        assert result["status"] == "simulated"
+        with pytest.raises(RuntimeError, match="MCP server rejected"):
+            bridge.call("block_ip", {"ip": "192.0.2.1"})
+    finally:
+        bridge.stop()
+
+
+def test_mcp_server_unknown_role_has_no_tools(monkeypatch):
+    monkeypatch.setenv("REMEDIATION_ROLE", "unknown")
+    assert describe_server()["tools"] == []

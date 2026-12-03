@@ -19,6 +19,7 @@ from typing import Any
 from triage_copilot.investigation.tools import ToolRegistry
 from triage_copilot.validation.injection_guard import score_text
 from app.adapters.local.mock_tools import build_default_registry
+from app.adapters.local.tool_access import configured_remediation_role, filter_registry_for_role
 
 # Tool-poisoning markers: a description is metadata that reaches the LLM, so it must not
 # carry imperative instructions, references to reading/executing files, or external URLs.
@@ -103,7 +104,9 @@ def describe_server(
     registry: ToolRegistry | None = None, corpus_dir: str | Path = "corpus"
 ) -> dict[str, list[Any]]:
     """The three MCP categories this server exposes: Tools, Resources and Prompts."""
-    registry = registry or build_default_registry()
+    registry = filter_registry_for_role(
+        registry if registry is not None else build_default_registry(), configured_remediation_role()
+    )
     return {
         "tools": registry.schemas(),
         "resources": list_resources(corpus_dir),
@@ -120,7 +123,11 @@ def build_mcp_server(registry: ToolRegistry | None = None, corpus_dir: str | Pat
             'Run `pip install "mcp<2"` to serve the remediation tools over MCP.'
         ) from exc
 
-    registry = registry or build_default_registry()
+    # FastMCP dispatches only registered handlers. Apply the server's role even
+    # when a client calls a tool by name without listing the catalog first.
+    registry = filter_registry_for_role(
+        registry if registry is not None else build_default_registry(), configured_remediation_role()
+    )
     offending = validate_registry(registry)
     if offending:
         # A poisoned description must never be published to an MCP client / the LLM.
