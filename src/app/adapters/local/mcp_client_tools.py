@@ -25,6 +25,8 @@ from triage_copilot.investigation.tools import Tool, ToolRegistry
 
 def _parse_result(result: Any) -> dict[str, Any]:
     """Turn an MCP ``CallToolResult`` back into the tool's dict payload."""
+    if getattr(result, "isError", False):
+        raise RuntimeError("MCP server rejected the tool call")
     structured = getattr(result, "structuredContent", None)
     if isinstance(structured, dict):
         # FastMCP wraps a non-model return under a single "result" key.

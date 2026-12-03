@@ -16,6 +16,7 @@ from triage_copilot.rag.indexing import build_reranker
 from app.adapters.local.corpus_loader import load_graph, load_store
 from app.logging_setup import configure_logging
 from app.adapters.local.mock_tools import build_default_registry
+from app.adapters.local.tool_access import configured_remediation_role, filter_registry_for_role
 from app.adapters.local.audit import AuditLog
 from app.adapters.local.memory_store import ScratchpadMemory
 from app.adapters.local.session_store import build_session_checkpointer
@@ -86,7 +87,7 @@ def main() -> None:
 
         tools, mcp_bridge = build_mcp_registry()
     else:
-        tools = build_default_registry()
+        tools = filter_registry_for_role(build_default_registry(), configured_remediation_role())
 
     # Optional memory layers (both default OFF in config): a session checkpointer for short-term
     # continuity across turns, and a per-user evolutionary store for cross-investigation recall.
