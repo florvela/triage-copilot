@@ -21,6 +21,7 @@ jobs:
         with:
           version: "0.5.11"
           enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
 
       - name: Set up Python 3.13
         run: uv python install 3.13
