@@ -1,0 +1,776 @@
+{
+ "run": {
+  "experiment": "control",
+  "about": "Repeats the 10 original queries and compares them with the numbers already reported.",
+  "date": "2027-01-01 11:43:24",
+  "commit": "ef6079f58b49351053e6d524344a1da931a81152",
+  "uncommitted_code": false,
+  "python": "3.13.18",
+  "torch": "2.6.0+cu124",
+  "sentence_transformers": "3.3.1",
+  "transformers": "4.47.1",
+  "device": "Tesla T4",
+  "seconds": 6
+ },
+ "definition": {
+  "about": "Repeats the 10 original queries and compares them with the numbers already reported.",
+  "sets": [
+   "base"
+  ],
+  "embeddings": [
+   "minilm"
+  ],
+  "rerankers": [
+   "none",
+   "msmarco-minilm"
+  ],
+  "strategies": [
+   "rrf",
+   "filter_post:correct",
+   "filter_post_graph:correct"
+  ]
+ },
+ "sets": {
+  "base": {
+   "queries": 10,
+   "ranking": [
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "rrf",
+     "Recall@5": {
+      "mean": 0.5667,
+      "ci95": [
+       0.3,
+       0.8167
+      ]
+     },
+     "nDCG@5": {
+      "mean": 0.4822,
+      "ci95": [
+       0.2343,
+       0.7264
+      ]
+     },
+     "MRR": {
+      "mean": 0.5433,
+      "ci95": [
+       0.3075,
+       0.785
+      ]
+     },
+     "Hit@5": {
+      "mean": 0.7,
+      "ci95": [
+       0.4,
+       1.0
+      ]
+     },
+     "Recall@10": {
+      "mean": 0.8167,
+      "ci95": [
+       0.6667,
+       0.95
+      ]
+     },
+     "Hit@10": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "nDCG@5_vs_first": null
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post:correct",
+     "Recall@5": {
+      "mean": 0.9167,
+      "ci95": [
+       0.8,
+       1.0
+      ]
+     },
+     "nDCG@5": {
+      "mean": 0.866,
+      "ci95": [
+       0.7573,
+       0.9651
+      ]
+     },
+     "MRR": {
+      "mean": 0.9,
+      "ci95": [
+       0.75,
+       1.0
+      ]
+     },
+     "Hit@5": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "Recall@10": {
+      "mean": 0.9167,
+      "ci95": [
+       0.8,
+       1.0
+      ]
+     },
+     "Hit@10": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "nDCG@5_vs_first": null
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "Recall@5": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "nDCG@5": {
+      "mean": 0.8842,
+      "ci95": [
+       0.7816,
+       0.9727
+      ]
+     },
+     "MRR": {
+      "mean": 0.85,
+      "ci95": [
+       0.7,
+       1.0
+      ]
+     },
+     "Hit@5": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "Recall@10": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "Hit@10": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "nDCG@5_vs_first": null
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "rrf",
+     "Recall@5": {
+      "mean": 0.5167,
+      "ci95": [
+       0.25,
+       0.7833
+      ]
+     },
+     "nDCG@5": {
+      "mean": 0.3861,
+      "ci95": [
+       0.1762,
+       0.6002
+      ]
+     },
+     "MRR": {
+      "mean": 0.4234,
+      "ci95": [
+       0.2266,
+       0.6453
+      ]
+     },
+     "Hit@5": {
+      "mean": 0.6,
+      "ci95": [
+       0.3,
+       0.9
+      ]
+     },
+     "Recall@10": {
+      "mean": 0.6167,
+      "ci95": [
+       0.3667,
+       0.8333
+      ]
+     },
+     "Hit@10": {
+      "mean": 0.8,
+      "ci95": [
+       0.5,
+       1.0
+      ]
+     },
+     "nDCG@5_vs_first": {
+      "mean": -0.0961,
+      "ci95": [
+       -0.2015,
+       -0.0012
+      ]
+     }
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post:correct",
+     "Recall@5": {
+      "mean": 0.9167,
+      "ci95": [
+       0.8,
+       1.0
+      ]
+     },
+     "nDCG@5": {
+      "mean": 0.8274,
+      "ci95": [
+       0.7168,
+       0.9379
+      ]
+     },
+     "MRR": {
+      "mean": 0.8333,
+      "ci95": [
+       0.6667,
+       1.0
+      ]
+     },
+     "Hit@5": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "Recall@10": {
+      "mean": 0.9167,
+      "ci95": [
+       0.8,
+       1.0
+      ]
+     },
+     "Hit@10": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "nDCG@5_vs_first": {
+      "mean": -0.0387,
+      "ci95": [
+       -0.1,
+       0.0
+      ]
+     }
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "Recall@5": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "nDCG@5": {
+      "mean": 0.874,
+      "ci95": [
+       0.7484,
+       0.9902
+      ]
+     },
+     "MRR": {
+      "mean": 0.8167,
+      "ci95": [
+       0.6333,
+       1.0
+      ]
+     },
+     "Hit@5": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "Recall@10": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "Hit@10": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "nDCG@5_vs_first": {
+      "mean": -0.0103,
+      "ci95": [
+       -0.115,
+       0.0984
+      ]
+     }
+    }
+   ],
+   "context": [
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 3,
+     "recall": {
+      "mean": 0.8667,
+      "ci95": [
+       0.7333,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": null,
+     "documents": 2.3,
+     "words": 186
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 5,
+     "recall": {
+      "mean": 0.9667,
+      "ci95": [
+       0.9,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.1,
+      "ci95": [
+       0.0,
+       0.25
+      ]
+     },
+     "documents": 2.9,
+     "words": 304
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 8,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0333,
+      "ci95": [
+       0.0,
+       0.1
+      ]
+     },
+     "documents": 3.5,
+     "words": 516
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 10,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "documents": 3.6,
+     "words": 529
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 15,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "documents": 3.6,
+     "words": 529
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 20,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "documents": 3.6,
+     "words": 529
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "none",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 30,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "documents": 3.6,
+     "words": 529
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 3,
+     "recall": {
+      "mean": 0.8333,
+      "ci95": [
+       0.7,
+       0.95
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": null,
+     "documents": 2.3,
+     "words": 231
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 5,
+     "recall": {
+      "mean": 0.9667,
+      "ci95": [
+       0.9,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.1333,
+      "ci95": [
+       0.0,
+       0.2667
+      ]
+     },
+     "documents": 3.1,
+     "words": 337
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 8,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0333,
+      "ci95": [
+       0.0,
+       0.1
+      ]
+     },
+     "documents": 3.6,
+     "words": 502
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 10,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "documents": 3.6,
+     "words": 525
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 15,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "documents": 3.6,
+     "words": 525
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 20,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "documents": 3.6,
+     "words": 525
+    },
+    {
+     "embedding": "minilm",
+     "reranker": "msmarco-minilm",
+     "top_retrieve": 30,
+     "strategy": "filter_post_graph:correct",
+     "per_doc_cap": 2,
+     "top_final": 30,
+     "recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "hit": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "recall_gain": {
+      "mean": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "documents": 3.6,
+     "words": 525
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,61 @@
+set,group,query,embedding,reranker,top_retrieve,strategy,Recall@5,nDCG@5,MRR,Hit@5,Recall@10,Hit@10,top5
+base,,0,minilm,none,30,rrf,0.6667,0.6714,1.0,1.0,0.6667,1.0,playbook_unauthorized_console_signin playbook_brute_force_response incident_2024_11_brute_force_iam incident_2025_03_mfa_bypass T1556.006
+base,,1,minilm,none,30,rrf,0.0,0.0,0.125,0.0,1.0,1.0,T1621 T1556.006 T1111 T1550.004 brute-force-response
+base,,2,minilm,none,30,rrf,1.0,1.0,1.0,1.0,1.0,1.0,runbook_rotate_credentials iam-key-compromise-response T1098.001 playbook_unauthorized_console_signin cloud-takeover-response
+base,,3,minilm,none,30,rrf,1.0,1.0,1.0,1.0,1.0,1.0,playbook_brute_force_response T1110.001 incident_2024_11_brute_force_iam T1110 brute-force-response
+base,,4,minilm,none,30,rrf,0.5,0.3869,0.5,1.0,0.5,1.0,incident_2025_03_mfa_bypass runbook_rotate_credentials cloud-takeover-response playbook_brute_force_response T1098.003
+base,,5,minilm,none,30,rrf,1.0,1.0,1.0,1.0,1.0,1.0,T1078.004 T1087 T1098.003 T1078 T1098.001
+base,,6,minilm,none,30,rrf,0.5,0.2641,0.25,1.0,1.0,1.0,brute-force-response T1110 iam-key-compromise-response playbook_brute_force_response T1556.009
+base,,7,minilm,none,30,rrf,0.0,0.0,0.125,0.0,0.5,1.0,playbook_unauthorized_console_signin incident_2024_11_brute_force_iam T1621 T1556.006 T1111
+base,,8,minilm,none,30,rrf,0.0,0.0,0.1,0.0,0.5,1.0,T1098.003 T1136 T1078 T1671 T1136.003
+base,,9,minilm,none,30,rrf,1.0,0.5,0.3333,1.0,1.0,1.0,playbook_unauthorized_console_signin iam-key-compromise-response runbook_rotate_credentials cloud-takeover-response token-theft-response
+base,,0,minilm,none,30,filter_post:correct,0.6667,0.7654,1.0,1.0,0.6667,1.0,playbook_unauthorized_console_signin incident_2025_03_mfa_bypass runbook_rotate_credentials
+base,,1,minilm,none,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,playbook_unauthorized_console_signin runbook_rotate_credentials incident_2025_03_mfa_bypass
+base,,2,minilm,none,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,runbook_rotate_credentials playbook_unauthorized_console_signin T1078.004 incident_2025_03_mfa_bypass
+base,,3,minilm,none,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,playbook_brute_force_response incident_2024_11_brute_force_iam T1110.001
+base,,4,minilm,none,30,filter_post:correct,0.5,0.6131,1.0,1.0,0.5,1.0,runbook_rotate_credentials
+base,,5,minilm,none,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1078.004 playbook_unauthorized_console_signin runbook_rotate_credentials
+base,,6,minilm,none,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,playbook_brute_force_response incident_2024_11_brute_force_iam
+base,,7,minilm,none,30,filter_post:correct,1.0,0.6509,0.5,1.0,1.0,1.0,playbook_unauthorized_console_signin incident_2025_03_mfa_bypass runbook_rotate_credentials T1078.004
+base,,8,minilm,none,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1098 runbook_rotate_credentials
+base,,9,minilm,none,30,filter_post:correct,1.0,0.6309,0.5,1.0,1.0,1.0,playbook_unauthorized_console_signin runbook_rotate_credentials incident_2025_03_mfa_bypass
+base,,0,minilm,none,30,filter_post_graph:correct,1.0,0.9675,1.0,1.0,1.0,1.0,playbook_unauthorized_console_signin incident_2025_03_mfa_bypass runbook_rotate_credentials T1078.004
+base,,1,minilm,none,30,filter_post_graph:correct,1.0,0.9197,1.0,1.0,1.0,1.0,playbook_unauthorized_console_signin incident_2025_03_mfa_bypass runbook_rotate_credentials T1078.004
+base,,2,minilm,none,30,filter_post_graph:correct,1.0,0.6309,0.5,1.0,1.0,1.0,T1078.004 runbook_rotate_credentials playbook_unauthorized_console_signin incident_2025_03_mfa_bypass T1098
+base,,3,minilm,none,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1110.001 playbook_brute_force_response incident_2024_11_brute_force_iam
+base,,4,minilm,none,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,runbook_rotate_credentials T1098
+base,,5,minilm,none,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1078.004 playbook_unauthorized_console_signin runbook_rotate_credentials incident_2025_03_mfa_bypass
+base,,6,minilm,none,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,playbook_brute_force_response incident_2024_11_brute_force_iam T1110.001
+base,,7,minilm,none,30,filter_post_graph:correct,1.0,0.6934,0.5,1.0,1.0,1.0,playbook_unauthorized_console_signin T1078.004 incident_2025_03_mfa_bypass runbook_rotate_credentials
+base,,8,minilm,none,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1098 runbook_rotate_credentials
+base,,9,minilm,none,30,filter_post_graph:correct,1.0,0.6309,0.5,1.0,1.0,1.0,playbook_unauthorized_console_signin runbook_rotate_credentials incident_2025_03_mfa_bypass T1078.004 T1098
+base,,0,minilm,msmarco-minilm,30,rrf,0.6667,0.7654,1.0,1.0,0.6667,1.0,playbook_unauthorized_console_signin incident_2025_03_mfa_bypass incident_2024_11_brute_force_iam playbook_brute_force_response suspicious-signin-response
+base,,1,minilm,msmarco-minilm,30,rrf,0.0,0.0,0.0357,0.0,0.0,0.0,T1621 T1556.006 T1550.004 T1111 brute-force-response
+base,,2,minilm,msmarco-minilm,30,rrf,1.0,0.6309,0.5,1.0,1.0,1.0,iam-key-compromise-response runbook_rotate_credentials cloud-takeover-response playbook_unauthorized_console_signin T1098.001
+base,,3,minilm,msmarco-minilm,30,rrf,1.0,0.9469,1.0,1.0,1.0,1.0,playbook_brute_force_response T1110.001 T1110 brute-force-response incident_2024_11_brute_force_iam
+base,,4,minilm,msmarco-minilm,30,rrf,0.5,0.3869,0.5,1.0,0.5,1.0,incident_2025_03_mfa_bypass runbook_rotate_credentials cloud-takeover-response T1098.007 T1484.002
+base,,5,minilm,msmarco-minilm,30,rrf,1.0,0.6309,0.5,1.0,1.0,1.0,T1078 T1078.004 T1087 T1021.007 T1087.004
+base,,6,minilm,msmarco-minilm,30,rrf,0.0,0.0,0.1667,0.0,0.5,1.0,brute-force-response cloud-takeover-response T1110 iam-key-compromise-response T1187
+base,,7,minilm,msmarco-minilm,30,rrf,0.0,0.0,0.0556,0.0,0.0,0.0,playbook_unauthorized_console_signin incident_2024_11_brute_force_iam T1556.007 T1621 T1556.006
+base,,8,minilm,msmarco-minilm,30,rrf,0.0,0.0,0.1429,0.0,0.5,1.0,T1098.001 T1098.007 T1098.003 T1098.006 T1098.002
+base,,9,minilm,msmarco-minilm,30,rrf,1.0,0.5,0.3333,1.0,1.0,1.0,cloud-takeover-response playbook_unauthorized_console_signin runbook_rotate_credentials iam-key-compromise-response token-theft-response
+base,,0,minilm,msmarco-minilm,30,filter_post:correct,0.6667,0.7654,1.0,1.0,0.6667,1.0,playbook_unauthorized_console_signin incident_2025_03_mfa_bypass runbook_rotate_credentials
+base,,1,minilm,msmarco-minilm,30,filter_post:correct,1.0,0.6934,0.5,1.0,1.0,1.0,incident_2025_03_mfa_bypass runbook_rotate_credentials playbook_unauthorized_console_signin
+base,,2,minilm,msmarco-minilm,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,runbook_rotate_credentials playbook_unauthorized_console_signin T1078.004 incident_2025_03_mfa_bypass
+base,,3,minilm,msmarco-minilm,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,playbook_brute_force_response T1110.001 incident_2024_11_brute_force_iam
+base,,4,minilm,msmarco-minilm,30,filter_post:correct,0.5,0.6131,1.0,1.0,0.5,1.0,runbook_rotate_credentials
+base,,5,minilm,msmarco-minilm,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1078.004 playbook_unauthorized_console_signin runbook_rotate_credentials
+base,,6,minilm,msmarco-minilm,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,playbook_brute_force_response incident_2024_11_brute_force_iam
+base,,7,minilm,msmarco-minilm,30,filter_post:correct,1.0,0.5706,0.3333,1.0,1.0,1.0,playbook_unauthorized_console_signin runbook_rotate_credentials T1078.004 incident_2025_03_mfa_bypass
+base,,8,minilm,msmarco-minilm,30,filter_post:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1098 runbook_rotate_credentials
+base,,9,minilm,msmarco-minilm,30,filter_post:correct,1.0,0.6309,0.5,1.0,1.0,1.0,playbook_unauthorized_console_signin runbook_rotate_credentials incident_2025_03_mfa_bypass
+base,,0,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,0.9675,1.0,1.0,1.0,1.0,playbook_unauthorized_console_signin incident_2025_03_mfa_bypass runbook_rotate_credentials T1078.004
+base,,1,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,0.5706,0.3333,1.0,1.0,1.0,T1078.004 incident_2025_03_mfa_bypass runbook_rotate_credentials playbook_unauthorized_console_signin
+base,,2,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,runbook_rotate_credentials playbook_unauthorized_console_signin T1078.004 incident_2025_03_mfa_bypass T1098
+base,,3,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,playbook_brute_force_response T1110.001 incident_2024_11_brute_force_iam
+base,,4,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,runbook_rotate_credentials T1098
+base,,5,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1078.004 incident_2025_03_mfa_bypass playbook_unauthorized_console_signin runbook_rotate_credentials
+base,,6,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,playbook_brute_force_response incident_2024_11_brute_force_iam T1110.001
+base,,7,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,0.5706,0.3333,1.0,1.0,1.0,playbook_unauthorized_console_signin runbook_rotate_credentials T1078.004 incident_2025_03_mfa_bypass
+base,,8,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,1.0,1.0,1.0,1.0,1.0,T1098 runbook_rotate_credentials
+base,,9,minilm,msmarco-minilm,30,filter_post_graph:correct,1.0,0.6309,0.5,1.0,1.0,1.0,playbook_unauthorized_console_signin runbook_rotate_credentials incident_2025_03_mfa_bypass T1098 T1078.004
