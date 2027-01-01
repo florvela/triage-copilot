@@ -1,0 +1,1969 @@
+[
+ {
+  "repo": "aws-samples/aws-incident-response-playbooks",
+  "commit": "068966c554b6a7e9fae235116bcd6dc879de1064",
+  "licencia": "CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/); sample code MIT-0",
+  "atribucion": "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+  "formato": "markdown",
+  "licencias": {
+   "LICENSE": "a39a4b3d0f411a8217b7c6dd35dc8b06003784ce32d3593d0d2d780a7e9c2f8c",
+   "LICENSE-SAMPLECODE": "3177f983b5cee2b5406de23fcb894dd002a29582d54306064ece5ab8a37a7f5b",
+   "LICENSE-SUMMARY": "bcac64ab53e2ae422548c247cfef55affb8db5c9bdd321b8047e1db0e9057aab"
+  },
+  "docs": [
+   {
+    "id": "aws-irp-AgentCoreAgentIntegrity",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon Bedrock AgentCore Playbooks/IRP-AgentCoreAgentIntegrity.md",
+    "sha256": "530775c78f6fe485ab8c933950a11ff1824606750854f191c25fa66023e1e116"
+   },
+   {
+    "id": "aws-irp-AgentCoreAuthorizationBypass",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon Bedrock AgentCore Playbooks/IRP-AgentCoreAuthorizationBypass.md",
+    "sha256": "02dc92bdae28eb7e37e43ce121b5c602bbb7c01d0863bf6d554e0dfc4eb87f24"
+   },
+   {
+    "id": "aws-irp-AgentCoreIdentityCompromise",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon Bedrock AgentCore Playbooks/IRP-AgentCoreIdentityCompromise.md",
+    "sha256": "dc4937211f452576b1fb9e8157db3960c284814248bb754beef2464f283c1baf"
+   },
+   {
+    "id": "aws-irp-AgentCoreObservabilityTampering",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon Bedrock AgentCore Playbooks/IRP-AgentCoreObservabilityTampering.md",
+    "sha256": "a7c440a32897f9037794e1c44333085c6128f47fdf8a90117437b7db37c439de"
+   },
+   {
+    "id": "aws-irp-AgentCoreToolAbuse",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon Bedrock AgentCore Playbooks/IRP-AgentCoreToolAbuse.md",
+    "sha256": "9f7d4a97c789b5e22c695976078e04758293fcffb9b551190b7443f2213bb768"
+   },
+   {
+    "id": "aws-irp-GD-PrivilegeEscalation-Kubernetes-PrivilegedContainer",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon GuardDuty Playbooks/EKS Findings/IRP-GD-PrivilegeEscalation-Kubernetes_PrivilegedContainer.md",
+    "sha256": "93b95de5395c5b4a2f3e6ff7c62e71003b3e84efff401e564661c6dca6e270ff"
+   },
+   {
+    "id": "aws-irp-GD-SuccessfulAnonymousAccess-Kubernetes",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon GuardDuty Playbooks/EKS Findings/IRP-GD-SuccessfulAnonymousAccess-Kubernetes.md",
+    "sha256": "c5b1201ecb2fa1e38b5795bc4512986f81f12e8b3fd9b1a82a66920e27c3b8a2"
+   },
+   {
+    "id": "aws-irp-IAMAnomolousBehavior-Impact",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon GuardDuty Playbooks/IAM Findings/IAMAnomolousBehavior-Impact.md",
+    "sha256": "84845bad873896b557f02babdf7aded44af9a2f8d5b4252222621b7912ab2dc5"
+   },
+   {
+    "id": "aws-irp-EC2MalwareFindings",
+    "tipo": "playbook",
+    "path": "playbooks/Amazon GuardDuty Playbooks/Malware Findings/EC2MalwareFindings.md",
+    "sha256": "e27bb83158d246a7c23f29ff73f39a0b1d0d25c153d4f20741e3deaa4c349540"
+   },
+   {
+    "id": "aws-irp-CredCompromise",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-CredCompromise.md",
+    "sha256": "63a3844fe9b502f4f853136c3da5ce98013064b08bbaf5d864d297d67ee00c3a"
+   },
+   {
+    "id": "aws-irp-DataAccess",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-DataAccess.md",
+    "sha256": "d90e34a8f1a7825d43ab51e1864ae9dddca4a8a20860b36486e228b49ad44deb"
+   },
+   {
+    "id": "aws-irp-DoS",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-DoS.md",
+    "sha256": "2565cb970485d13fcfb2fdae5a47157dc2467ea3467a8c994bf569f6e961f0f6"
+   },
+   {
+    "id": "aws-irp-FederatedAccessAbuse",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-FederatedAccessAbuse.md",
+    "sha256": "8f5c1938b7a51d2c0e4a3e7bba7c2d52135190b454b5bcc499492ce6576a810e"
+   },
+   {
+    "id": "aws-irp-IdentityCenterCompromise",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-IdentityCenterCompromise.md",
+    "sha256": "112ee385496f74bd4f9e78549d7de573edaabe3c342c66add84b132867a2c3fa"
+   },
+   {
+    "id": "aws-irp-InsiderThreat",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-InsiderThreat.md",
+    "sha256": "b741c338336414b515429f889e16fd1a21732a0ee4f6d6636b786f10268e5937"
+   },
+   {
+    "id": "aws-irp-PersonalDataBreach",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-PersonalDataBreach.md",
+    "sha256": "d19399660786b1a942d8f3f754a32b2b8cb67a023734a8329cb727c903a23e9a"
+   },
+   {
+    "id": "aws-irp-Ransomware",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-Ransomware.md",
+    "sha256": "c7227892bed2ae2d86f7e7debba27b363d410224aa8767a8181e2b093f1193c1"
+   },
+   {
+    "id": "aws-irp-STSTokenAbuse",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-STSTokenAbuse.md",
+    "sha256": "c0feddb7e635cbdd7552768df35c93bdba042b57738a5bd98e3a1698408acecd"
+   },
+   {
+    "id": "aws-irp-SatelliteOperations",
+    "tipo": "playbook",
+    "path": "playbooks/IRP-SatelliteOperations.md",
+    "sha256": "ef6c6d260f28117187acb4f965ae06cfbb74ea7031f6c6b01c022f51bae4054a"
+   }
+  ]
+ },
+ {
+  "repo": "aws-samples/aws-customer-playbook-framework",
+  "commit": "26a60f28852750f07151c60cc3a994a006a10d82",
+  "licencia": "CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/); sample code MIT-0",
+  "atribucion": "© 2024 Amazon Web Services, Inc. or its affiliates. All Rights Reserved.",
+  "formato": "markdown",
+  "licencias": {
+   "LICENSE": "a39a4b3d0f411a8217b7c6dd35dc8b06003784ce32d3593d0d2d780a7e9c2f8c",
+   "LICENSE-SAMPLECODE": "3177f983b5cee2b5406de23fcb894dd002a29582d54306064ece5ab8a37a7f5b",
+   "LICENSE-SUMMARY": "bcac64ab53e2ae422548c247cfef55affb8db5c9bdd321b8047e1db0e9057aab"
+  },
+  "docs": [
+   {
+    "id": "aws-cpf-Analyzing-VPC-Flow-Logs",
+    "tipo": "runbook",
+    "path": "docs/Analyzing_VPC_Flow_Logs.md",
+    "sha256": "decee03870fb9a445430f3e4905b83d938ff131f6125cdf515efebae73fa6192"
+   },
+   {
+    "id": "aws-cpf-Bedrock-Response",
+    "tipo": "playbook",
+    "path": "docs/Bedrock_Response.md",
+    "sha256": "e6b1f59dcaf5a060a28a2391533a8fce312eef5221ef03c582711222fc3c7c71"
+   },
+   {
+    "id": "aws-cpf-Code-Exposure",
+    "tipo": "playbook",
+    "path": "docs/Code_Exposure.md",
+    "sha256": "98b558d3abc546f4f8f76f5ee3592984be31f8b625427e083e97e4461c20bb0d"
+   },
+   {
+    "id": "aws-cpf-Compromised-IAM-Credentials",
+    "tipo": "playbook",
+    "path": "docs/Compromised_IAM_Credentials.md",
+    "sha256": "73c853d261074edbc4b9832e510426ec8dfcdaae65a5166b4d810e668b901cbe"
+   },
+   {
+    "id": "aws-cpf-Denial-of-Service",
+    "tipo": "playbook",
+    "path": "docs/Denial_of_Service.md",
+    "sha256": "892544f9ef464ef7d4f635e1d3765184146299675318386b77d9d1b1b8ad7929"
+   },
+   {
+    "id": "aws-cpf-EC2-Forensics",
+    "tipo": "runbook",
+    "path": "docs/EC2_Forensics.md",
+    "sha256": "9abaaf85896c2750f09e2f488b5b1fcd75c00cb021bde3bb356f2ea71289a084"
+   },
+   {
+    "id": "aws-cpf-EKS-Forensics",
+    "tipo": "runbook",
+    "path": "docs/EKS_Forensics.md",
+    "sha256": "e7fc82acd7877f8a0193774b0e4ec6392a0d9c0142903f976f56925c1c971689"
+   },
+   {
+    "id": "aws-cpf-RDS-Public-Access",
+    "tipo": "playbook",
+    "path": "docs/RDS_Public_Access.md",
+    "sha256": "2cdf9819ec64d21f9b5ec64b68c1093fbadc4a1c0b691f9016815185011fde93"
+   },
+   {
+    "id": "aws-cpf-Ransom-Response-EC2-Linux",
+    "tipo": "playbook",
+    "path": "docs/Ransom_Response_EC2_Linux.md",
+    "sha256": "4256dbb370d3af48d99df800a5cf2fdc0e05129a9b553df55fbcae0301452f21"
+   },
+   {
+    "id": "aws-cpf-Ransom-Response-EC2-Windows",
+    "tipo": "playbook",
+    "path": "docs/Ransom_Response_EC2_Windows.md",
+    "sha256": "54f5e9bca3f1a83b0c018636ac59c66945f972e0743e99ec726acbdf24ab38d6"
+   },
+   {
+    "id": "aws-cpf-Ransom-Response-RDS",
+    "tipo": "playbook",
+    "path": "docs/Ransom_Response_RDS.md",
+    "sha256": "e087ae168cf7a43463498617b55a0eb2b0af5472816ed33c46842230ea76aca2"
+   },
+   {
+    "id": "aws-cpf-Ransom-Response-S3",
+    "tipo": "playbook",
+    "path": "docs/Ransom_Response_S3.md",
+    "sha256": "8080d7e5ba6bfbecd995a5e227baf616285686294fc7150869e68020924b26dc"
+   },
+   {
+    "id": "aws-cpf-Responding-to-SageMaker",
+    "tipo": "playbook",
+    "path": "docs/Responding to SageMaker.md",
+    "sha256": "17923a2c3d487297b7cf0af81a326f976e73d6756ac5a5a7afb87d744ae03ef6"
+   },
+   {
+    "id": "aws-cpf-Responding-to-Ransom-in-AWS",
+    "tipo": "playbook",
+    "path": "docs/Responding_to_Ransom_in_AWS.md",
+    "sha256": "3afcb4723fd610fd13cc67cb4b821ba1a70d9823e2bf66ffa7a24191f7ea2997"
+   },
+   {
+    "id": "aws-cpf-Responding-to-SES-Events",
+    "tipo": "playbook",
+    "path": "docs/Responding_to_SES_Events.md",
+    "sha256": "bb69a21b08a9dc1fa41d131d4fb8872f22205c2ede7a34d712c44ce95de6a48b"
+   },
+   {
+    "id": "aws-cpf-S3-Public-Access",
+    "tipo": "playbook",
+    "path": "docs/S3_Public_Access.md",
+    "sha256": "134dc44fa3199eac7d9328a729c73c190ce89a559dc00e1aaf057f250abbf484"
+   },
+   {
+    "id": "aws-cpf-Unauthorized-Network-Changes",
+    "tipo": "playbook",
+    "path": "docs/Unauthorized_Network_Changes.md",
+    "sha256": "e792450a3f0d092a22b26405d91bfdcab46e292f1fabdfb933dbac2adcc051b5"
+   }
+  ]
+ },
+ {
+  "repo": "aws-samples/aws-incident-response-playbooks-workshop",
+  "commit": "c996d4cf0117132beea928e537274caa73a8d4e6",
+  "licencia": "MIT-0",
+  "atribucion": "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+  "formato": "markdown",
+  "licencias": {
+   "LICENSE": "a10cf1f6e78998b710fe868bda5b5f19120a7f36de10f06899356edc1ec0cd07"
+  },
+  "docs": [
+   {
+    "id": "aws-workshop-IAM-credential-exposure",
+    "tipo": "playbook",
+    "path": "playbooks/credential_exposure/IAM_credential_exposure.md",
+    "sha256": "f58c74e619b0cb10d62865bc66377d05d4cc69ec54be0e1b587b61e059347ba4"
+   },
+   {
+    "id": "aws-workshop-EC2-crypto-mining",
+    "tipo": "playbook",
+    "path": "playbooks/crypto_mining/EC2_crypto_mining.md",
+    "sha256": "9ae751f25ad4e845fbddd695b6b8009fcd4142a19534ae1c1b8b5bacd6aa4c43"
+   }
+  ]
+ },
+ {
+  "repo": "counteractive/incident-response-plan-template",
+  "commit": "e75b810072a8276fdb6324682c37017c877744ef",
+  "licencia": "Apache-2.0",
+  "atribucion": "Copyright 2018 Counteractive Security. Includes content derived from PagerDuty and CERT Societe Generale; see its NOTICE.",
+  "formato": "markdown",
+  "licencias": {
+   "LICENSE": "153efd189f43c0e2cd634ef62349e03da14d3dfa1d0b0c6912b45fad578d99de",
+   "NOTICE": "9d0108701b5d96ed5a0b77f8b2888dd231b1991ec66c41b87c609fb4a09ca4a3"
+  },
+  "docs": [
+   {
+    "id": "counteractive-defacement",
+    "tipo": "playbook",
+    "path": "playbooks/playbook-defacement.md",
+    "sha256": "f70ec98527ddc7165b1b43dd09b173198bdaa2ecff02ac1aabae8be2e85a1a32"
+   },
+   {
+    "id": "counteractive-phishing",
+    "tipo": "playbook",
+    "path": "playbooks/playbook-phishing.md",
+    "sha256": "a7ea2b450e25e357b00e5f0c2077ada94501ae9514143aa9c468e3237bf4b889"
+   },
+   {
+    "id": "counteractive-ransomware",
+    "tipo": "playbook",
+    "path": "playbooks/playbook-ransomware.md",
+    "sha256": "27b6fd7625ba0602b44c52ac98a6e853645de5c71f1c9e235b128f8d486ea2e9"
+   }
+  ]
+ },
+ {
+  "repo": "beenuar/AiSOC",
+  "commit": "c059ccac9e49bb52266c6aa690b92db9e0710eb0",
+  "licencia": "MIT",
+  "atribucion": "Copyright (c) 2024-present AiSOC contributors. Commit from before the project moved to AGPL-3.0.",
+  "formato": "aisoc",
+  "licencias": {
+   "LICENSE": "a8a5500b831bdd9fc34895706f91649c2956ee73603e5c548df4f1a74addcef3"
+  },
+  "docs": [
+   {
+    "id": "aisoc-ato-credential-stuffing",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/account-takeover/ato-credential-stuffing.playbook.json",
+    "sha256": "e90db67304b24fc03301ff888509845247609187eb295fcf0959f8799b3cded1"
+   },
+   {
+    "id": "aisoc-ato-impossible-travel-block",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/account-takeover/ato-impossible-travel-block.playbook.json",
+    "sha256": "2fa0374281ec76cc6709fb58ee8ed4e3e90dbfe26677686264d74cfa87b1aed9"
+   },
+   {
+    "id": "aisoc-ato-mfa-fatigue-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/account-takeover/ato-mfa-fatigue-response.playbook.json",
+    "sha256": "480b88f1fcbec9220fd9de09bc2cc28fe4a62b2de769b4a6223908fae40caf7e"
+   },
+   {
+    "id": "aisoc-ato-session-token-theft",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/account-takeover/ato-session-token-theft.playbook.json",
+    "sha256": "3c22a57054a7fbc7abac306ac3d20278562f47269b0359f498619d42008dd5a5"
+   },
+   {
+    "id": "aisoc-ato-suspicious-oauth-grant",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/account-takeover/ato-suspicious-oauth-grant.playbook.json",
+    "sha256": "5da63b51d031ebf872e5750369ce2a8861a9feb1175418e9be8f7eb9785c5330"
+   },
+   {
+    "id": "aisoc-ai-agent-kill-switch",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ai-agent-kill-switch/ai-agent-kill-switch.playbook.json",
+    "sha256": "7afaf51f7054d764440438b57f880a35b641987b32ca83b272342c90719e3585"
+   },
+   {
+    "id": "aisoc-anomalous-data-transfer-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/anomalous-data/anomalous-data-transfer-response.playbook.json",
+    "sha256": "c987426141650d5592efe16765bcafde9a058edc0fe3f01dbbd830955bdead17"
+   },
+   {
+    "id": "aisoc-bec-conditional-access-bypass",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/bec/bec-conditional-access-bypass.playbook.json",
+    "sha256": "bbddaee3e3d8c16c96e0455d182b77c03d7b272ba857c4c322dbad942e7574b7"
+   },
+   {
+    "id": "aisoc-bec-impersonation-domain",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/bec/bec-impersonation-domain.playbook.json",
+    "sha256": "d52783aacdea8d2bc285fb371249f60a8630c3c280b493fe943fa202b168096f"
+   },
+   {
+    "id": "aisoc-bec-inbox-rule-malicious",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/bec/bec-inbox-rule-malicious.playbook.json",
+    "sha256": "66fe5ca1bb0db7515284edc584317741417eb39324393a92f1786a3abf2332d1"
+   },
+   {
+    "id": "aisoc-bec-token-theft",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/bec/bec-token-theft.playbook.json",
+    "sha256": "203b6fd1150e231f1b9a0933f0d64c7382068399a1123717eabf54f7f02977a2"
+   },
+   {
+    "id": "aisoc-bec-vendor-payment-redirect",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/bec/bec-vendor-payment-redirect.playbook.json",
+    "sha256": "2464d8d73c44d2aef9260dd7014df14ecf0a6be5c398d9668e4369077a15cfff"
+   },
+   {
+    "id": "aisoc-brute-force-lockout",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/brute-force/brute-force-lockout.playbook.json",
+    "sha256": "6eb89ea286ce767fdc579a6d883630252d59e88f1102e41e050c315cf9992378"
+   },
+   {
+    "id": "aisoc-cloud-ato-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-account-takeover/cloud-ato-response.playbook.json",
+    "sha256": "1d1510f8dc7a1978d2786b7af361c2f0eccba51d14356f371239234fa9935464"
+   },
+   {
+    "id": "aisoc-cloud-azure-blob-public",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-azure-blob-public.playbook.json",
+    "sha256": "e0aaa12d51f40131c4f1c7542d84c46eda032396753f0841bf04dcc720c1689d"
+   },
+   {
+    "id": "aisoc-cloud-cloudtrail-disabled",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-cloudtrail-disabled.playbook.json",
+    "sha256": "15b079e437b9ff626c810da5a1bc8c730d992fd09211866ec8d82e72720c3c64"
+   },
+   {
+    "id": "aisoc-cloud-cross-account-trust",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-cross-account-trust.playbook.json",
+    "sha256": "edbccddf88278a72c495beafe4020f2102078bcb24af1436a60ec458abe1dfee"
+   },
+   {
+    "id": "aisoc-cloud-gke-anonymous",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-gke-anonymous.playbook.json",
+    "sha256": "6b42089c167a94692b50bec71e2edb4e99b74c2a712065e2452c63ad045250c1"
+   },
+   {
+    "id": "aisoc-cloud-iam-overpriv",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-iam-overpriv.playbook.json",
+    "sha256": "c7e4cd74d16b8664aee8994ca937935a8e5ab7bad9970ee00b2c87de121b9e0d"
+   },
+   {
+    "id": "aisoc-cloud-key-leak",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-key-leak.playbook.json",
+    "sha256": "b3924adcb14bb32287e2fd4e1e047fdf18a37ef16f2df37e97887e25d819f0fa"
+   },
+   {
+    "id": "aisoc-cloud-mfa-disabled-root",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-mfa-disabled-root.playbook.json",
+    "sha256": "8794a5f73f0f17f4b9b6c9c8be3240acd1628c604744b7777c27900a77d6cb24"
+   },
+   {
+    "id": "aisoc-cloud-rds-public",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-rds-public.playbook.json",
+    "sha256": "b56cc29cc95ef9fcd6e4446233103dc1b1da82607664e58971b2d0720200f9e2"
+   },
+   {
+    "id": "aisoc-cloud-s3-public",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-s3-public.playbook.json",
+    "sha256": "12fe2d73f9d8001fc0996880ac82efcce7fff3dfe1fc9bee7ccc502ddaeb9447"
+   },
+   {
+    "id": "aisoc-cloud-security-group-open",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/cloud-misconfig/cloud-security-group-open.playbook.json",
+    "sha256": "61efdbd229d2b789faa5835a8176f75f177f1c62929677bccd199576ad94c172"
+   },
+   {
+    "id": "aisoc-container-escape-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/container-escape/container-escape-response.playbook.json",
+    "sha256": "9b06b45cb15df5b6fd9a186d4486c9ba75411fc3a72e2bea4fe3a0a7190c0440"
+   },
+   {
+    "id": "aisoc-exfil-archive-egress",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/data-exfil/exfil-archive-egress.playbook.json",
+    "sha256": "81f8743e4ea631a9c76f2979c3ce47877d8ed469c9198e9834f197c9623ed60b"
+   },
+   {
+    "id": "aisoc-exfil-dns-tunneling",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/data-exfil/exfil-dns-tunneling.playbook.json",
+    "sha256": "1b3f649baa4fa7210a4e53922611fec36f7e2bf43ac2360d986b2a8aa8f236cd"
+   },
+   {
+    "id": "aisoc-exfil-large-upload",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/data-exfil/exfil-large-upload.playbook.json",
+    "sha256": "44bdba7c7e8bdd5a889cdc823e72f335b99a820260416cd48dc999cceff358ae"
+   },
+   {
+    "id": "aisoc-exfil-personal-cloud",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/data-exfil/exfil-personal-cloud.playbook.json",
+    "sha256": "e3fce789d806e514d8fa20180dac14f8cc64cd3f4a708c5b172917bfdf5eb9f0"
+   },
+   {
+    "id": "aisoc-exfil-removable-media",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/data-exfil/exfil-removable-media.playbook.json",
+    "sha256": "414e65bd782e4128151497626339093b6cf378a9013efd114d7eca721ffefb66"
+   },
+   {
+    "id": "aisoc-ddos-amplification-dns",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ddos/ddos-amplification-dns.playbook.json",
+    "sha256": "7d5ad1dc5d1c56be5d06b8e9b7f52c58318561617c245d5a859ca10dedbf34c6"
+   },
+   {
+    "id": "aisoc-ddos-app-layer-l7",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ddos/ddos-app-layer-l7.playbook.json",
+    "sha256": "4ddffbb834ec7779b2d8a24a1333ec61caf582f57d4a98948bf3eeb9afa3e0f2"
+   },
+   {
+    "id": "aisoc-ddos-credential-stuffing-fraud",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ddos/ddos-credential-stuffing-fraud.playbook.json",
+    "sha256": "136049e89e2dc4077d801b7bcc30a750ce521ea83e0b031689a5a9fcf5addaf2"
+   },
+   {
+    "id": "aisoc-ddos-syn-flood",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ddos/ddos-syn-flood.playbook.json",
+    "sha256": "d2b33def3b0f90a4275daf59cdaeec650d46b435aa55a34229ddf776792e3b2e"
+   },
+   {
+    "id": "aisoc-ddos-volumetric-l3",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ddos/ddos-volumetric-l3.playbook.json",
+    "sha256": "3aad93462407377ecc63f6e78829adafa74fc0619e9349cde03b531d285779d5"
+   },
+   {
+    "id": "aisoc-endpoint-isolation-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/endpoint-isolation/endpoint-isolation-response.playbook.json",
+    "sha256": "315992a0ceb89aaa404666a7726b484e7640d53d72e71ef3a899932797daf84d"
+   },
+   {
+    "id": "aisoc-ids-critical-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ids-critical/ids-critical-response.playbook.json",
+    "sha256": "bad059e434be1a42ec41f1ab9d5f745819af1502d5d1341c70cabc1e205752fb"
+   },
+   {
+    "id": "aisoc-insider-after-hours-access",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/insider-risk/insider-after-hours-access.playbook.json",
+    "sha256": "3a09b7040153b99b85f7be2f3ca444979add086dbf4451686b6650ebeb454737"
+   },
+   {
+    "id": "aisoc-insider-mass-download",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/insider-risk/insider-mass-download.playbook.json",
+    "sha256": "231969e7b967a3dd381eb7d761ff7cd8bf4b470f5c5ee6b635e65d45829eab72"
+   },
+   {
+    "id": "aisoc-insider-privilege-misuse",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/insider-risk/insider-privilege-misuse.playbook.json",
+    "sha256": "29fd62751d849323dfe8d294ea45b4abb7e094e6eacabe804241f2b38a2fafbf"
+   },
+   {
+    "id": "aisoc-insider-resignation-data-access",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/insider-risk/insider-resignation-data-access.playbook.json",
+    "sha256": "e70c55d5cf595d5cae311a8b3a8083f8ff6012b01a66a98abeb4cd8be25e0551"
+   },
+   {
+    "id": "aisoc-insider-source-code-exfil",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/insider-risk/insider-source-code-exfil.playbook.json",
+    "sha256": "b8ef7de7143ae09dee952559d5641ba05f46342dfc6a692e76dda22172c8acc0"
+   },
+   {
+    "id": "aisoc-lateral-cross-domain",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/lateral-movement/lateral-cross-domain.playbook.json",
+    "sha256": "2d3f1bf59d7faec299496e838dcce616c1f276265c37585f405a7ad5f53dc885"
+   },
+   {
+    "id": "aisoc-lateral-kerberoasting",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/lateral-movement/lateral-kerberoasting.playbook.json",
+    "sha256": "14b4ba430e67c26c2ce2a921c19ae9f947c3af53cbc3216869f3690960659afb"
+   },
+   {
+    "id": "aisoc-lateral-pass-the-hash",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/lateral-movement/lateral-pass-the-hash.playbook.json",
+    "sha256": "dfd4895dedc627fd95d3278f9700857195bea5290f03f2738ab2d2bdeb08632e"
+   },
+   {
+    "id": "aisoc-lateral-psexec-detected",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/lateral-movement/lateral-psexec-detected.playbook.json",
+    "sha256": "2f193474053551c0a8b9c29307d473ce3e0b61b799c969ae9c8693d36df302a7"
+   },
+   {
+    "id": "aisoc-lateral-rdp-spray",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/lateral-movement/lateral-rdp-spray.playbook.json",
+    "sha256": "2a38a160c187aeee095226d999c926e2c181c02a11b2903da66d0c2ed90860f6"
+   },
+   {
+    "id": "aisoc-malware-execution-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/malware/malware-execution-response.playbook.json",
+    "sha256": "cf7cd192f9a45d723d5000acf04435d9eaaaa37f07dbf1610fe7c9857a9be596"
+   },
+   {
+    "id": "aisoc-network-containment-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/network-containment/network-containment-response.playbook.json",
+    "sha256": "2050c678078df8b5b61ec6660c0f4c47857b97a83f374bf6dd2f8169b6aecd40"
+   },
+   {
+    "id": "aisoc-phishing-investigation",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/phishing/phishing-investigation.playbook.json",
+    "sha256": "491d6fbb087ab0cab96e81ee4ef410261964483a683e995861c76e8fd1feb8ce"
+   },
+   {
+    "id": "aisoc-privesc-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/privilege-escalation/privesc-response.playbook.json",
+    "sha256": "808a1334fcdc89b64fc31bb312698d0508b4e51ee2bfcd75540d2ca0a8c63630"
+   },
+   {
+    "id": "aisoc-ransomware-c2-block",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ransomware/ransomware-c2-block.playbook.json",
+    "sha256": "bd35f294acad05ccb46f4b59d40be1e435a8f7868980f4c18a007ec9e4d167e8"
+   },
+   {
+    "id": "aisoc-ransomware-fileserver-encrypt",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ransomware/ransomware-fileserver-encrypt.playbook.json",
+    "sha256": "d683b6e748bb2049cf3f9615399bcf885c46329da4c1b2120eb54f7c2132930b"
+   },
+   {
+    "id": "aisoc-ransomware-host-isolate",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ransomware/ransomware-host-isolate.playbook.json",
+    "sha256": "18b13e34fda91c931d2b06ef36dbb6529c4ee17cc119da0731b1a95785f4af23"
+   },
+   {
+    "id": "aisoc-ransomware-public-exposure",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ransomware/ransomware-public-exposure.playbook.json",
+    "sha256": "e2c585c917de749123219a97912a2ce55a02182ff151d177b7d38038d2c87c5d"
+   },
+   {
+    "id": "aisoc-ransomware-shadow-copy-deletion",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/ransomware/ransomware-shadow-copy-deletion.playbook.json",
+    "sha256": "a5f9e9396be81bce8762fd6351c3a891a299006b364bc0b893a35e556c2be990"
+   },
+   {
+    "id": "aisoc-supply-github-action-compromise",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/supply-chain/supply-github-action-compromise.playbook.json",
+    "sha256": "c9378de5e98b8ec16ed2ff8a28c6606bd30167a5e151f5cca7d990460d419fe9"
+   },
+   {
+    "id": "aisoc-supply-iac-drift",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/supply-chain/supply-iac-drift.playbook.json",
+    "sha256": "3f8e2fd68d74ff924dce98a1d95d5e839b565eae344845d52dc2a60b27f9ad4b"
+   },
+   {
+    "id": "aisoc-supply-malicious-npm",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/supply-chain/supply-malicious-npm.playbook.json",
+    "sha256": "2a9bdd66ae25da36888bee0ada40f4b0e1b6840e0f61c8c23ad1f0dcb48cd797"
+   },
+   {
+    "id": "aisoc-supply-pypi-typosquat",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/supply-chain/supply-pypi-typosquat.playbook.json",
+    "sha256": "47de4ac8d4ce7d4fd975eef1994c4808f8e60e6c28beb6c31ab2e1bbd99bc52b"
+   },
+   {
+    "id": "aisoc-supply-vendor-breach",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/supply-chain/supply-vendor-breach.playbook.json",
+    "sha256": "33e40682eb9b3e0847484be958e9225309014d698e2bd2ab89132680b7aa69e6"
+   },
+   {
+    "id": "aisoc-suspicious-signin-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/suspicious-signin/suspicious-signin-response.playbook.json",
+    "sha256": "188e11305d79793a5bac6e08e7f85fa9af87693ca652b4f184c01762198b2238"
+   },
+   {
+    "id": "aisoc-user-verification-containment",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/suspicious-signin/user-verification-containment.playbook.json",
+    "sha256": "f91739dcea93b07819eafb551df3817d65d430dcac9bb0f59e9e5c9cf1e96a1e"
+   },
+   {
+    "id": "aisoc-web-compromise-response",
+    "tipo": "playbook",
+    "path": "playbooks/packs/v1/web-compromise/web-compromise-response.playbook.json",
+    "sha256": "1b6e9d817f76509ad4d8714583a11db84e4ecd30466fb2de9a93d616f2f843af"
+   }
+  ]
+ },
+ {
+  "repo": "guardsight/gsvsoc_cirt-playbook-battle-cards",
+  "commit": "782d2d546ac2be77f6c452ebce5e5ffe25d88339",
+  "licencia": "MIT",
+  "atribucion": "Copyright (c) 2019 GuardSight, Inc.",
+  "formato": "guardsight",
+  "licencias": {
+   "LICENSE": "e5aaf661b80fe396a6dbedc3db0bd2d31da2f97f17dc9cfdb41017091f80919f"
+  },
+  "docs": [
+   {
+    "id": "guardsight-1071",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC - 1071 - Exfiltration - Exfiltration Over Web Services.md",
+    "sha256": "9c98f2119fc51d1e7a2cc35a850666e87c684ea16ab4beb642c36c0ee5372b37"
+   },
+   {
+    "id": "guardsight-1000",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1000 - Impact - Data Encrypted For Impact - Ransomware.md",
+    "sha256": "988e004aa36b8751294e36cf8300b9720b05d7d5a7497c64764409e4797158d6"
+   },
+   {
+    "id": "guardsight-1001",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1001 - Initial Access - Exploit Enterprise Resources - Mobile Device SIM Attacks.md",
+    "sha256": "799ae6657a5b46b2c1dea6811278e875b70f23db813ca87a9605b6c9a86745e5"
+   },
+   {
+    "id": "guardsight-1002",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1002 - Credential Access - Spearphishing - Phishing.md",
+    "sha256": "fc0fd75d72abab7368f58805f02a7b5bb2a7c4a4029e0212002a0de6235f5524"
+   },
+   {
+    "id": "guardsight-1003",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1003 - Exfiltration - Automated Exfiltration - Data Theft.md",
+    "sha256": "08b10bcc9ef25f9f52db7a9a108df9f5d8a2f355c890e54cc5395a14de112235"
+   },
+   {
+    "id": "guardsight-1004",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1004 - Lateral Movement - Pass the Hash.md",
+    "sha256": "5ef951face9e3c491d37fe0d0dc47a52e9bf3238048b7dd9e7166771f4a605d2"
+   },
+   {
+    "id": "guardsight-1005",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1005 - Persistence - Create Account - Backdoor User Accounts.md",
+    "sha256": "0c447ff264d930f03dbc8f8dd560fcc292b97b64678bcfd5b61d0b2f5fd2a75f"
+   },
+   {
+    "id": "guardsight-1006",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1006 - Initial Access - Trusted Relationship - Vendor Access to Infrastructure.md",
+    "sha256": "d9a107b0e872f540b2538abf4da61f81e04a72cca5dbc4cdba6dfcf7ca0ff97f"
+   },
+   {
+    "id": "guardsight-1007",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1007 - Persistence - Browser Extensions - Malicious Browser Extensions.md",
+    "sha256": "34bd0601a2d82e8c8012ee99284b0717f4b39511bd37fc99db866573349b748e"
+   },
+   {
+    "id": "guardsight-1008",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1008 - Money Mule Scams - CEO Fraud.md",
+    "sha256": "c41b4d82478a8dc1df6ce0de9473fe226ee3a2761f4ec4b65b441be8f8c7d955"
+   },
+   {
+    "id": "guardsight-1009",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1009 - Persistence - Web Shells.md",
+    "sha256": "2974a8cf5649601b1dca62ec5603480020a58a52ea48cb1325434bd94ab943bd"
+   },
+   {
+    "id": "guardsight-1010",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1010 - Device Theft - Device Loss.md",
+    "sha256": "89ef220473652d5f0c7b8937f30e89271dccdd067b43646b47a4d9f9dc717cf7"
+   },
+   {
+    "id": "guardsight-1011",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1011 - Initial Access - Drive By Compromise.md",
+    "sha256": "8ad8a290e7fbfb2828ff9bc6f8b3ff643180d277a5b5d692795c881ba14abbd6"
+   },
+   {
+    "id": "guardsight-1012",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1012 - Initial Access - External Remote Services - Unauthorized VPN and VDI Access.md",
+    "sha256": "434dcac7bc93c5a7e29f917318c584f5e2caa583634a9c768432a186b8c32018"
+   },
+   {
+    "id": "guardsight-1013",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1013 - Impact - Defacement.md",
+    "sha256": "e471e859f942fc00372ca7d56b96ae5f20878cde5efde8ab0684eab2387b58d0"
+   },
+   {
+    "id": "guardsight-1014",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1014 - Impact - Inhibit System Recovery - Disabling Volume Shadow Service.md",
+    "sha256": "a071a61f9f49702fbbfcd2f7d52d304af0fe4d45864b85958c3095b43d5d2365"
+   },
+   {
+    "id": "guardsight-1015",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1015 - Defense Evasion - Disabling Security Software.md",
+    "sha256": "40298b9f0409e3bf3cddccc82df9bdb6bc7d41f585d198cd106acb59a3ea75fb"
+   },
+   {
+    "id": "guardsight-1016",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1016 - Defense Evasion - Install Root Certificate.md",
+    "sha256": "0d276255dcdd0b42944d182f6ca320421f04c977f2d3cd3d1b9dc6eb8100e219"
+   },
+   {
+    "id": "guardsight-1017",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1017 - Credential Access - Password Spraying.md",
+    "sha256": "f3d7825498d739a6271e6e3c70458124a7870e1cbff7b5c1fcde68280acb8253"
+   },
+   {
+    "id": "guardsight-1018",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1018 - Collection - Email Collection - Cloud Email Compromise.md",
+    "sha256": "948d43404bb44a921980632b8a15bd99bccf4b12122b785209420c388d8c6566"
+   },
+   {
+    "id": "guardsight-1019",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1019 - Persistence - BITS Jobs.md",
+    "sha256": "2e2773f35a61ac4a02665217a5a6c9b858180653a67495cebc36405627dbb00c"
+   },
+   {
+    "id": "guardsight-1020",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1020 - Persistence - Pre-OS Boot.md",
+    "sha256": "e52c78a6df7aa137cf479c09a58a1e478cc3392f300fbb1c3eac018a0003f2db"
+   },
+   {
+    "id": "guardsight-1021",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1021 - Privilege Escalation - Group Policy Modification.md",
+    "sha256": "5da73e077b5d0ea70f96e56721b3722a801cdd7f0ce0dde78f8b084b615f8d37"
+   },
+   {
+    "id": "guardsight-1022",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1022 - Defense Evasion - Process Injection.md",
+    "sha256": "5fcf078411d28d4576c4b769bf425bdcc4a2901329b25d6f50960de4cccf3914"
+   },
+   {
+    "id": "guardsight-1023",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1023 - Privilege Escalation - Exploitation for Privilege Escalation.md",
+    "sha256": "5628418d10100e67dfa45ac88db9689ac3bbaf39fd6b2fe32f87f4de7830f342"
+   },
+   {
+    "id": "guardsight-1024",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1024 - Credential Access - OS Credential Dumping.md",
+    "sha256": "374342f50b057ea61afadb340e4c339c733dd8cfbb9ef8a2cea9538bd573ca39"
+   },
+   {
+    "id": "guardsight-1025",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1025 - Credential Access - Unsecured Credentials.md",
+    "sha256": "3828cdcae183a64fe4121fd98f0cadc4c2828eda75b26bf3814cbca1d10d1dee"
+   },
+   {
+    "id": "guardsight-1026",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1026 - Defense Evasion - Obfuscated Files or Information.md",
+    "sha256": "3bfd399ff363d9489442547898b161e8c4fdf9316504f8e457ef31727a177853"
+   },
+   {
+    "id": "guardsight-1027",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1027 - Impact - Disk Wipe.md",
+    "sha256": "467a15245a11012b9c7e243c8a126e058e1f4ffb68506449d798640ce514645e"
+   },
+   {
+    "id": "guardsight-1028",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1028 - Persistence - Office Application Startup.md",
+    "sha256": "2091fc36ea3060780df5263b296a5218a60dfdc248b675976cfb801a3fa1c63b"
+   },
+   {
+    "id": "guardsight-1029",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1029 - Execution - User Execution.md",
+    "sha256": "c9f6bb174804caffa0385f23b47e9b692229ab1471ac51d6a3d6771ea4afc72d"
+   },
+   {
+    "id": "guardsight-1030",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1030 - Reconnaissance - Active Scanning.md",
+    "sha256": "20b041cf5f56d797a74818cb6a2081aa7591bdba2aa4db0ce1d477005ac46c0d"
+   },
+   {
+    "id": "guardsight-1031",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1031 - Persistence - Hijack Execution Flow.md",
+    "sha256": "40210287c65421a6e298da1b6aff55fb4581ad661310ba90c0c53fa72d7fd86d"
+   },
+   {
+    "id": "guardsight-1032",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1032 - Resource Development - Compromise Accounts.md",
+    "sha256": "7c07ec40d0dfe5139d834e2c68785c1880b5606d443132cebf7d33471c09e7b1"
+   },
+   {
+    "id": "guardsight-1033",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1033 - Credential Access - Input Capture.md",
+    "sha256": "db142f6f59c71d2c2dc42e0878bb2fcc0c892d04adb3755f8ca95f2089596ca1"
+   },
+   {
+    "id": "guardsight-1034",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1034 - Execution - Native API.md",
+    "sha256": "9bb241a7eb9e3e1f5a1e67e7378cc1cfce90fcd6d490a574b790f0e012f688a0"
+   },
+   {
+    "id": "guardsight-1035",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1035 - Credential Access - Credentials from Password Stores.md",
+    "sha256": "2fc9c231ef9e35d30a4eb5e6c95f169c7ea160d07ba258a21f0f933fa889722b"
+   },
+   {
+    "id": "guardsight-1036",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1036 - Defense Evasion - Indirect Command Execution.md",
+    "sha256": "3b402fac1492b0300e6fa78b197b39a96e8960dab9d4d7b2d2f1aa25e97deb8d"
+   },
+   {
+    "id": "guardsight-1037",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1037 - Execution - Deploy Container.md",
+    "sha256": "730bcb132d230ed7a78f01485759c25427046d4c2383bdeff95c0fcacb5352d5"
+   },
+   {
+    "id": "guardsight-1038",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1038 - Credential Access - Steal Web Session Cookies.md",
+    "sha256": "d7070d0e65a01ecab0f2a124a814d5c1f62bb60eb8daa7b1ebb4cefaa546980d"
+   },
+   {
+    "id": "guardsight-1039",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1039 - Lateral Movement - Use Alternate Authentication Material.md",
+    "sha256": "c5d174538332bab7185f0f6d17a4c9d50cd29a2bb3781b3c73411521be4e8b25"
+   },
+   {
+    "id": "guardsight-1040",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1040 - Discovery - Process Discovery.md",
+    "sha256": "bd676dbb2d5969b4f7b2d462119d81f4c684671ef0c562f58b8fdcc90cfeb356"
+   },
+   {
+    "id": "guardsight-1041",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1041 - Persistence - Boot or Logon Autostart Execution.md",
+    "sha256": "6b98fbfc8235a3c2c3117e81a5069d2881a6de54c89471087e8d68eb5a75887b"
+   },
+   {
+    "id": "guardsight-1042",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1042 - Lateral Movement - Replication Through Removable Media.md",
+    "sha256": "e3b2d83b731d9fff2f7d751e12967fb0e96ac0a173d789949fdbe343ccf7b82d"
+   },
+   {
+    "id": "guardsight-1043",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1043 - Execution - Exploitation for Client Execution.md",
+    "sha256": "90c1c8e7cfe1fbb0bedbf36f444e07c964d014039872301ff334724de35d1877"
+   },
+   {
+    "id": "guardsight-1044",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1044 - Lateral Movement - Taint Shared Content.md",
+    "sha256": "5cffec13a564ee14a7d1b02879d66b8eb9f0f13d6e76285a6d92093c3997feed"
+   },
+   {
+    "id": "guardsight-1045",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1045 - Privilege Escalation - Create or Modify System Process.md",
+    "sha256": "212d1afd706ec25d5b5880a8a771b1a21a6e5e62b34ab1b6752d54bc3947d396"
+   },
+   {
+    "id": "guardsight-1046",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1046 - Defense Evasion - Subvert Trust Controls.md",
+    "sha256": "e11220f6191cea3019522d5dc1ae2a5d53fbd5e958d33a988041db4136b33168"
+   },
+   {
+    "id": "guardsight-1047",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1047 - Defense Evasion - Domain Policy Modification.md",
+    "sha256": "977c18950ad689d26f4b9dc85b46003968a8c3ae9cccbc2d2f15cea3aef9aac5"
+   },
+   {
+    "id": "guardsight-1048",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1048 - Credential Access - Brute Force.md",
+    "sha256": "7cdbd73e1aaafdf1c3bdaae078e62189f81e3ea07763182d662c813017bdb567"
+   },
+   {
+    "id": "guardsight-1049",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1049 - Impact - Resource Hijacking.md",
+    "sha256": "26f615121ac66cd752ec56344ba4ad4b348be718a18d273e237dfa8f7904ded1"
+   },
+   {
+    "id": "guardsight-1050",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1050 - Initial Access - Hardware Additions.md",
+    "sha256": "cdd24f9a903f36c4aeddd07384fbc749b1da55d9a8fc04eded4dce32fdc12171"
+   },
+   {
+    "id": "guardsight-1051",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1051 - Exfiltration - Exfiltration Over Physical Medium.md",
+    "sha256": "f3830ec46fbe36f7393fa9423b3da728fc2998fe8f9001c2e5c35e6e11a46e5a"
+   },
+   {
+    "id": "guardsight-1052",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1052 - Defense Evasion - Impair Defenses.md",
+    "sha256": "d183dff6a498664437dc9c600518499a73df7f1c4f83b0276c0af7f4ff21eae4"
+   },
+   {
+    "id": "guardsight-1053",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1053 - Initial Access - Exploit Public-Facing Application.md",
+    "sha256": "130e0c970837513a0234501812308a6f32d879da7e28939113ab063931896db3"
+   },
+   {
+    "id": "guardsight-1054",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1054 - Discovery - Password Policy Discovery.md",
+    "sha256": "6d06c80fa0de852d262ff40f2a3dae5e680ee1b591aef4a51939faf9aab5d8c9"
+   },
+   {
+    "id": "guardsight-1055",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1055 - Reconnaissance - Search Victim-Owned Websites.md",
+    "sha256": "30e39194e5cbd3c3805aa637b9258ec5084ea64a2c4bd1cbd0aa126397db48b7"
+   },
+   {
+    "id": "guardsight-1056",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1056 - Reconnaissance - Gather Victim Host Information.md",
+    "sha256": "abacdd1296330c0a74e97df7395358c6f57887d8ddab7125d92bf505a8d0f1cf"
+   },
+   {
+    "id": "guardsight-1057",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1057 - Defense Evasion - Valid Accounts.md",
+    "sha256": "c98d29bf48938ad48b624778186934d3651678629d4f177a20c83a1e5ed7184c"
+   },
+   {
+    "id": "guardsight-1058",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1058 - Persistence - Modify Authentication Process.md",
+    "sha256": "43cd1c7c83cafc38913314a3f36928b1982e1429ee894141e27992a9f36103d7"
+   },
+   {
+    "id": "guardsight-1059",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1059 - Discovery - Browser Bookmark Discovery.md",
+    "sha256": "aec74f3de36262a1d656a0e1ab50f1cc0e81ee722ae16cb83c5b1a41a03b4848"
+   },
+   {
+    "id": "guardsight-1062",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1062 - Command and Control - Application Layer Protocol.md",
+    "sha256": "9c811399b9236df25613dcb9470cbf74f78d3d56d632bb1a0ad08f029f065253"
+   },
+   {
+    "id": "guardsight-1063",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1063 - Execution - Scheduled Task or Job.md",
+    "sha256": "8c2da53b4d4a3d3ebe9eebdc1915409c9e4fa4ec2b4efbdbe63c0b29731316fa"
+   },
+   {
+    "id": "guardsight-1064",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1064 - Persistence - Event Triggered Execution.md",
+    "sha256": "c16b348fa3b7f85313e696f73b5cdcf74e80285a40ad7d77c57f4e86163e9201"
+   },
+   {
+    "id": "guardsight-1066",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1066 - Initial Access - Replication Through Removable Media.md",
+    "sha256": "81d01ff0f0ba42d3f52db655cff7a92dfec4eec36827b17d2ebd6659ee121b5b"
+   },
+   {
+    "id": "guardsight-1067",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1067 - Persistence - Scheduled Task or Job.md",
+    "sha256": "59709d398f9311529b51496bb0a400311486c3a48af97b9433735d064b4b32ef"
+   },
+   {
+    "id": "guardsight-1068",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1068 - Credential Access - Network Sniffing.md",
+    "sha256": "ae533e8640fd066cc877f1b0e3eaf6d466293c15f5c196c28a9da5181d0092d8"
+   },
+   {
+    "id": "guardsight-1069",
+    "tipo": "playbook",
+    "path": "Markdown/GSPBC-1069 - Command and Control - Communication Through Removable Media.md",
+    "sha256": "3a4614a684786066eeb098e0823fd65e6cb1199fa3c1230896c18b47fcad2afe"
+   }
+  ]
+ },
+ {
+  "repo": "aws-solutions/automated-security-response-on-aws",
+  "commit": "fa5a3d70216e24c28f61081e1b4428e004ab2b9c",
+  "licencia": "Apache-2.0",
+  "atribucion": "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+  "formato": "ssm",
+  "licencias": {
+   "LICENSE.txt": "5ad332a18d90fee9b8f29b6d56481c95d3bf828ff6eb2b2a79aad8193e66377c",
+   "NOTICE.txt": "7f2e19e012ab1a071340dc45594a1a0d8022b4c22d7ca67e54b2a706cf2aed61"
+  },
+  "docs": [
+   {
+    "id": "asr-AttachSSMPermissionsToEC2",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/AttachSSMPermissionsToEC2.yaml",
+    "sha256": "499097c9d7a6e1ece9bee70ba8076696fd9a5fc1c95e1fcaff3772df96c95670"
+   },
+   {
+    "id": "asr-AttachServiceVPCEndpoint",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/AttachServiceVPCEndpoint.yaml",
+    "sha256": "234b920285b8f0e968c3e5a472715fde7d1ca4ad6f60d08683272af561903351"
+   },
+   {
+    "id": "asr-BlockSSMDocumentPublicAccess",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/BlockSSMDocumentPublicAccess.yaml",
+    "sha256": "ae264109d01b941c2d2e70f2a99dc3fa865ac0e0ce95dac4d9a5e5e8840bee06"
+   },
+   {
+    "id": "asr-ConfigureAutoScalingLaunchConfigNoPublicIP",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/ConfigureAutoScalingLaunchConfigNoPublicIP.yaml",
+    "sha256": "a2339d0cf6d3f07c67a4fafa12ad28d5f453800ddccbc384e4cd1c6990467eec"
+   },
+   {
+    "id": "asr-ConfigureAutoScalingLaunchConfigToRequireIMDSv2",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/ConfigureAutoScalingLaunchConfigToRequireIMDSv2.yaml",
+    "sha256": "c49961a1e0913bea5a8af25cf208051fd039d90d02d353b6d1d9c9dd28a86cec"
+   },
+   {
+    "id": "asr-ConfigureDynamoDBAutoScaling",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/ConfigureDynamoDBAutoScaling.yaml",
+    "sha256": "1253339bc55273c49d63c39385a77c9b99e0101b37bb5ff470be8fc146196574"
+   },
+   {
+    "id": "asr-ConfigureS3BucketPublicAccessBlock",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/ConfigureS3BucketPublicAccessBlock.yaml",
+    "sha256": "090608a08892b03838684f670c3a2ef4f0737a317a5e9a2cbb00f8c7c6b7f0c5"
+   },
+   {
+    "id": "asr-ConfigureS3PublicAccessBlock",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/ConfigureS3PublicAccessBlock.yaml",
+    "sha256": "06688c40d1c22132e50ab7f297e0dc76cc75d0c66dd101d746d526c76a7307b3"
+   },
+   {
+    "id": "asr-ConfigureSNSTopicForStack",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/ConfigureSNSTopicForStack.yaml",
+    "sha256": "b47321246996e5bf0a8d5b80d63b8f971a3ca86c8dd7761a1cfd04a8552fa2f3"
+   },
+   {
+    "id": "asr-CreateAccessLoggingBucket",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/CreateAccessLoggingBucket.yaml",
+    "sha256": "7e7d0d7ca70be0a1e3d75f5870501eda4b8f0cc333d2244ac6681861f54c2a32"
+   },
+   {
+    "id": "asr-CreateCloudTrailMultiRegionTrail",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/CreateCloudTrailMultiRegionTrail.yaml",
+    "sha256": "afad983dc9fc79932a92970672b9f8672856b6dc91993e184a2237e1d11cf9e3"
+   },
+   {
+    "id": "asr-CreateIAMSupportRole",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/CreateIAMSupportRole.yaml",
+    "sha256": "6a8e1e23a486f0fadf91d7ab6133b2848f44f2b2554d12f157d6e2e15ca95525"
+   },
+   {
+    "id": "asr-CreateLogMetricFilterAndAlarm",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/CreateLogMetricFilterAndAlarm.yaml",
+    "sha256": "f78a21fc7c84bf7b13ac2e3e0edafe2dc711034b246d5ac1ef8f87ee6daf66ed"
+   },
+   {
+    "id": "asr-DisablePublicAccessToRDSInstance",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/DisablePublicAccessToRDSInstance.yaml",
+    "sha256": "b51588139d1df70b253f71e31774904a68062eee0ca36453657a09fcc25f3517"
+   },
+   {
+    "id": "asr-DisablePublicAccessToRedshiftCluster",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/DisablePublicAccessToRedshiftCluster.yaml",
+    "sha256": "c559a28a8b202a19447d82fa4b71ba93c6db9740811cd14757223e4540d6dc51"
+   },
+   {
+    "id": "asr-DisablePublicIPAutoAssign",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/DisablePublicIPAutoAssign.yaml",
+    "sha256": "291480147ab3fd615431b7e49228c4418325d8ed8aa56e103437772598fc80be"
+   },
+   {
+    "id": "asr-DisableTGWAutoAcceptSharedAttachments",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/DisableTGWAutoAcceptSharedAttachments.yaml",
+    "sha256": "4f8517c157840246f1b68c998a0d494499edc5a9d4efc0c6f19400f18a7fcbe1"
+   },
+   {
+    "id": "asr-DisableUnrestrictedAccessToHighRiskPorts",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/DisableUnrestrictedAccessToHighRiskPorts.yaml",
+    "sha256": "489a483e960e7f9c4d562bdc90288283139be9f7b9e67eb0746c20754ef5b844"
+   },
+   {
+    "id": "asr-EnableAPIGatewayCacheDataEncryption",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableAPIGatewayCacheDataEncryption.yaml",
+    "sha256": "d550e13b103eef0c127956e2e18b39d546a2d56318ed6e6d92d528fe918de852"
+   },
+   {
+    "id": "asr-EnableAPIGatewayExecutionLogs",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableAPIGatewayExecutionLogs.yaml",
+    "sha256": "c910d5adc89f20df3f60690bb3f11ef66821ba0c248e89b2f95bae15e4606a36"
+   },
+   {
+    "id": "asr-EnableAWSConfig",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableAWSConfig.yaml",
+    "sha256": "c8b91c07d3ae3fff292f59cf59daf3b1eb18844843ec9973a6c97901c67889dc"
+   },
+   {
+    "id": "asr-EnableAthenaWorkGroupLogging",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableAthenaWorkGroupLogging.yaml",
+    "sha256": "c853d5ffd5478c7781841a6fc26544f12ec357dd4222e7c19200cf6f0353a233"
+   },
+   {
+    "id": "asr-EnableAutoScalingGroupELBHealthCheck",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableAutoScalingGroupELBHealthCheck.yaml",
+    "sha256": "8ab261ee5a2a6cc6a02e6721270c4324313ee7d86dcffa098dbed987991b5492"
+   },
+   {
+    "id": "asr-EnableAutoSecretRotation",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableAutoSecretRotation.yaml",
+    "sha256": "2f02b5407b851027b1aab07e7c14e68ace8b9756c92291a31a60f918ec94b579"
+   },
+   {
+    "id": "asr-EnableAutomaticSnapshotsOnRedshiftCluster",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableAutomaticSnapshotsOnRedshiftCluster.yaml",
+    "sha256": "670b5c8a3b6b8a36ff68a6311784562029e6054bfe5404d8b90e31be9a8fd9e9"
+   },
+   {
+    "id": "asr-EnableAutomaticVersionUpgradeOnRedshiftCluster",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableAutomaticVersionUpgradeOnRedshiftCluster.yaml",
+    "sha256": "d02d6a3b77757d3a43b8f03175d991f4be4e22664b752fd3579370c5ed42c2e3"
+   },
+   {
+    "id": "asr-EnableBucketEventNotifications",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableBucketEventNotifications.yaml",
+    "sha256": "d5cad9b0d5fbf17faf3628b107637e9d1bbc1cbf487c7c30e5a8cd179646ed64"
+   },
+   {
+    "id": "asr-EnableCFNTerminationProtection",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableCFNTerminationProtection.yaml",
+    "sha256": "fdf341e11d69d6088d7c44820ab019fd7a33a16ec4bc7e7cc948bba8138c9cc5"
+   },
+   {
+    "id": "asr-EnableCloudFrontDefaultRootObject",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableCloudFrontDefaultRootObject.yaml",
+    "sha256": "0bfa014fd2cf48da1f92b9a5fdf59e549a40160ef89991a5f68c4c04b8e793da"
+   },
+   {
+    "id": "asr-EnableCloudTrailEncryption",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableCloudTrailEncryption.yaml",
+    "sha256": "354dc307512b8181fd928eaeed8d92bea87fffd6cf1fba013ec1e6c93bc0d425"
+   },
+   {
+    "id": "asr-EnableCloudTrailLogFileValidation",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableCloudTrailLogFileValidation.yaml",
+    "sha256": "298e2bd2b5cc37a2481f3a6534e0090b7054b2cbcca2dcb2a2d2045df2b12e3e"
+   },
+   {
+    "id": "asr-EnableCloudTrailToCloudWatchLogging",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableCloudTrailToCloudWatchLogging.yaml",
+    "sha256": "e0f6eac0d8b71a30ed8e3b1042ab0936d182166b2055c290cb325cdf22a8eada"
+   },
+   {
+    "id": "asr-EnableCopyTagsToSnapshotOnRDSCluster",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableCopyTagsToSnapshotOnRDSCluster.yaml",
+    "sha256": "495cb1defb6a929b64ae979954e94d4b68b911ea2790b3ff10a43c613f202983"
+   },
+   {
+    "id": "asr-EnableDefaultEncryptionS3",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableDefaultEncryptionS3.yaml",
+    "sha256": "2dc700f663ce8b5f16969c80cad67af7588a9f67644f88e827d6d0f43cc1595b"
+   },
+   {
+    "id": "asr-EnableDeliveryStatusLoggingForSNSTopic",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableDeliveryStatusLoggingForSNSTopic.yaml",
+    "sha256": "c987abb308a52d3bfd8abb5410b27e266f67cd80801eb6fa6176152265bf948b"
+   },
+   {
+    "id": "asr-EnableDynamoDBDeletionProtection",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableDynamoDBDeletionProtection.yaml",
+    "sha256": "c7039dfefbd218c02d6a126bd48dde0a62ea657eacfb330a1790abbd18ec4c36"
+   },
+   {
+    "id": "asr-EnableEbsEncryptionByDefault",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableEbsEncryptionByDefault.yaml",
+    "sha256": "0d087ebef8b7d52ece5358cff60b72522a6e31435a1ccf30f9124706f9e00054"
+   },
+   {
+    "id": "asr-EnableElastiCacheBackups",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableElastiCacheBackups.yaml",
+    "sha256": "6ebfcd55414b03f9ad6e735b18ad62808aabd1f2d9de9ee45203c749b238e05d"
+   },
+   {
+    "id": "asr-EnableElastiCacheReplicationGroupFailover",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableElastiCacheReplicationGroupFailover.yaml",
+    "sha256": "bd68613a7c6de6d3e56662d9acecb162d8ac1b61fc6117ff9e01c1bf0e206d2c"
+   },
+   {
+    "id": "asr-EnableElastiCacheVersionUpgrades",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableElastiCacheVersionUpgrades.yaml",
+    "sha256": "d4003504bbab57b27ac33beca2db93cb92cce50736617642ca7a7c73dde76f17"
+   },
+   {
+    "id": "asr-EnableEncryptionForSNSTopic",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableEncryptionForSNSTopic.yaml",
+    "sha256": "37c1ab4146830be1944066aaff7fca901ec665b74f1b0a584cd75869a6f8b817"
+   },
+   {
+    "id": "asr-EnableEncryptionForSQSQueue",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableEncryptionForSQSQueue.yaml",
+    "sha256": "925b1bdfee3db3c5520b40d9840ba1b62a2520add132440ae22238e9ec7d0323"
+   },
+   {
+    "id": "asr-EnableEnhancedMonitoringOnRDSInstance",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableEnhancedMonitoringOnRDSInstance.yaml",
+    "sha256": "dd743901d13bdf70cd9f085c60f92235b06cd8800bc92d425842ecb57fdcdb2b"
+   },
+   {
+    "id": "asr-EnableGuardDuty",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableGuardDuty.yaml",
+    "sha256": "b330c5a339cc13383da6512a3c795c69c15ad4721f9ff182acff64b786824359"
+   },
+   {
+    "id": "asr-EnableIMDSV2OnInstance",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableIMDSV2OnInstance.yaml",
+    "sha256": "1d5548635f1971fb2406a47224f6141625c5c52f2547aeb2a22703293bbc7c62"
+   },
+   {
+    "id": "asr-EnableKeyRotation",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableKeyRotation.yaml",
+    "sha256": "cf090b5c6caf945c42f98ad2e402c4008f086fb7798d7bcce746ef5afdc00a94"
+   },
+   {
+    "id": "asr-EnableMacie",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableMacie.yaml",
+    "sha256": "347eed345f3688dca3500fbad50a7272556edb1152d542a3126cda9a03e73d08"
+   },
+   {
+    "id": "asr-EnableMinorVersionUpgradeOnRDSDBInstance",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableMinorVersionUpgradeOnRDSDBInstance.yaml",
+    "sha256": "35f9822ec086afc9175b6473db7de6d63e929cfb2808a891e81f52bd1f1bda7a"
+   },
+   {
+    "id": "asr-EnableMultiAZOnRDSInstance",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableMultiAZOnRDSInstance.yaml",
+    "sha256": "32d5a825125e54645a1d86632f618f587cb77f70288dbebb5e9bc6821a7d49c7"
+   },
+   {
+    "id": "asr-EnablePrivateRepositoryScanning",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnablePrivateRepositoryScanning.yaml",
+    "sha256": "6de58cb4ce8694671c9f204818d1a2c220a668316705b7089fda3b02ca067c73"
+   },
+   {
+    "id": "asr-EnableRDSClusterDeletionProtection",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableRDSClusterDeletionProtection.yaml",
+    "sha256": "2cb71281386c11840de86026e197f89a86243abe9be45a5191419e69efd671e7"
+   },
+   {
+    "id": "asr-EnableRDSInstanceDeletionProtection",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableRDSInstanceDeletionProtection.yaml",
+    "sha256": "26f5b85a3f452c5b9095704f44a0963301b5c0be9e8ee13c377008e99f981cdc"
+   },
+   {
+    "id": "asr-EnableRedshiftClusterAuditLogging",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableRedshiftClusterAuditLogging.yaml",
+    "sha256": "7fdd70960d0bc1d4181d691e0a7e14109dc9f3869fd19f20e5729ab92d36c612"
+   },
+   {
+    "id": "asr-EnableS3BucketVersioning",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableS3BucketVersioning.yaml",
+    "sha256": "fc789255c2fce708f44f406b667027d2fbd68ae8fef9f9474c9530f09db4f69b"
+   },
+   {
+    "id": "asr-EnableSSMDocumentBlockPublicSharing",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableSSMDocumentBlockPublicSharing.yaml",
+    "sha256": "a38a3edf030edfcbeebe7a44132e64790c1d2fbb9a9c7c32ffa5262ff511f3df"
+   },
+   {
+    "id": "asr-EnableVPCFlowLogs",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnableVPCFlowLogs.yaml",
+    "sha256": "c1f78eed5bdde898d6ac1cf60d5b620ffe1162d6f79a76f6cace29dda672bb5b"
+   },
+   {
+    "id": "asr-EncryptRDSSnapshot",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EncryptRDSSnapshot.yaml",
+    "sha256": "5a2638ac420bf5b9d3ef2acb175011c1605877fc194a762c49b1854d13934373"
+   },
+   {
+    "id": "asr-EnforceHTTPSForALB",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/EnforceHTTPSForALB.yaml",
+    "sha256": "3b88ed70d17fc52278cc1b5c3a9e6014adb48db6cc868fef41c3b253431d213d"
+   },
+   {
+    "id": "asr-LimitECSRootFilesystemAccess",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/LimitECSRootFilesystemAccess.yaml",
+    "sha256": "4d7b48a2d71f10fece9407303985ed8e3122083d246bf424c74d0137a4915e2a"
+   },
+   {
+    "id": "asr-MakeEBSSnapshotsPrivate",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/MakeEBSSnapshotsPrivate.yaml",
+    "sha256": "1ee6d8754e9a65601611fb5a2dec327606ad74e954b6b520aee75f4c8e4d2563"
+   },
+   {
+    "id": "asr-MakeRDSSnapshotPrivate",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/MakeRDSSnapshotPrivate.yaml",
+    "sha256": "d8d38cb6b9eb547db2fcefcbe936f80c1281092f0013b576529c54def76f6d86"
+   },
+   {
+    "id": "asr-RemoveCodeBuildPrivilegedMode",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/RemoveCodeBuildPrivilegedMode.yaml",
+    "sha256": "9a23f71f710c7be5753ff0e9852da98b7615d04a4880c71cdad648674e1391ec"
+   },
+   {
+    "id": "asr-RemoveLambdaPublicAccess",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/RemoveLambdaPublicAccess.yaml",
+    "sha256": "6f1c50f8d1a21bdf50ec390ca12ce351cb6cbcf61439f632190c168c106f932f"
+   },
+   {
+    "id": "asr-RemoveUnusedSecret",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/RemoveUnusedSecret.yaml",
+    "sha256": "dd6fc8c1d28fc288823786d0c7c6f80343919f6ceb77279e6ad2d61c2c66459e"
+   },
+   {
+    "id": "asr-RemoveVPCDefaultSecurityGroupRules",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/RemoveVPCDefaultSecurityGroupRules.yaml",
+    "sha256": "75429b76c2a98c39c298b9afbf5a6df73d2984cab981bd9abf62b149b47486dd"
+   },
+   {
+    "id": "asr-ReplaceCodeBuildClearTextCredentials",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/ReplaceCodeBuildClearTextCredentials.yaml",
+    "sha256": "efdab9dcbf5143af233280285e327dceebfbc8081f4ed4b9c611f24e2f3ee262"
+   },
+   {
+    "id": "asr-RevokeUnauthorizedInboundRules",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/RevokeUnauthorizedInboundRules.yaml",
+    "sha256": "d83c110b2f508d3921ab1289b3c42d6a12625d38365400074077cf9cce63a7a8"
+   },
+   {
+    "id": "asr-RevokeUnrotatedKeys",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/RevokeUnrotatedKeys.yaml",
+    "sha256": "d78379014ca7a1422b1e7450d3aef3d134a9a1d357776ae6981716092306ea83"
+   },
+   {
+    "id": "asr-RevokeUnusedIAMUserCredentials",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/RevokeUnusedIAMUserCredentials.yaml",
+    "sha256": "3e318630451b19df20068f3f7626223ed39a6c8216b2fb9a72e15d72ca48b0e2"
+   },
+   {
+    "id": "asr-S3BlockDenylist",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/S3BlockDenylist.yaml",
+    "sha256": "c24974096b4b1d0450c58fd03c2696a310cc7a66283f6e39417c50d0399d37e6"
+   },
+   {
+    "id": "asr-SetCloudFrontOriginDomain",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/SetCloudFrontOriginDomain.yaml",
+    "sha256": "b3f429b064bcd9532b2147fd9c716d873b32eb37e2aaf74e27fa115bf840ecd9"
+   },
+   {
+    "id": "asr-SetIAMPasswordPolicy",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/SetIAMPasswordPolicy.yaml",
+    "sha256": "c9bfd9ed0d44ef5d37b67210764d128e359a900aa69156995cefb664177e3d06"
+   },
+   {
+    "id": "asr-SetLogGroupRetentionDays",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/SetLogGroupRetentionDays.yaml",
+    "sha256": "651a91ffc88020253fa37ae728209a11006a1cbeca4ac175970cd7b0e7a35884"
+   },
+   {
+    "id": "asr-SetS3LifecyclePolicy",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/SetS3LifecyclePolicy.yaml",
+    "sha256": "1d3e9b6172c5068c16409b80ea6bb2a462db522346a32ed082151f772a1d2198"
+   },
+   {
+    "id": "asr-SetSSLBucketPolicy",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/SetSSLBucketPolicy.yaml",
+    "sha256": "8d5f6ca2ba9f6ae9bdc879786b2f956efbb128386553c23910d394fd8b7b4b48"
+   },
+   {
+    "id": "asr-TagDynamoDBTableResource",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/TagDynamoDBTableResource.yaml",
+    "sha256": "ef2f4aa3145c88da057d9abcdbd3f5680b8c6cd752e545b71f8fa4cef87b962d"
+   },
+   {
+    "id": "asr-TagGuardDutyResource",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/TagGuardDutyResource.yaml",
+    "sha256": "9ff8d11bb96a6e0448e9a3f4f196a29df12881023ca8045daecf880747c4c00c"
+   },
+   {
+    "id": "asr-TightenResourcePolicy",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/TightenResourcePolicy.yaml",
+    "sha256": "3d66d2e289efe05ee37b206c7c7b6711501e50e1afd50cba01d461005089471f"
+   },
+   {
+    "id": "asr-UpdateSecretRotationPeriod",
+    "tipo": "runbook",
+    "path": "source/remediation_runbooks/UpdateSecretRotationPeriod.yaml",
+    "sha256": "351f8b23c6969d2c9f2888119bb572f150edb7693807745b362f3c09857adcd7"
+   }
+  ]
+ },
+ {
+  "repo": "atc-project/atc-react",
+  "commit": "323c3274a9c801e72ef6a88e101e83be236028c2",
+  "licencia": "Apache-2.0",
+  "atribucion": "RE&CT Framework, ATC Project (@atc_project).",
+  "formato": "react",
+  "licencias": {
+   "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "docs": [
+   {
+    "id": "react-RA2003",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_2003_put_compromised_accounts_on_monitoring.md",
+    "sha256": "890d284d5f1bca20d9af7650fb870d7ee923e7eea544cfdb930702af80925acd"
+   },
+   {
+    "id": "react-RA2117",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_2117_analyse_user-agent.md",
+    "sha256": "bcf87a89d2b3de3c08b0a5d17ff773ea5137af1bb572312928d021c86bfcedbf"
+   },
+   {
+    "id": "react-RA2202",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_2202_collect_email_message.md",
+    "sha256": "28001e49aa2f2105c1e9eb92d24ddc882b8291d6a754d80ff918c2c888835b56"
+   },
+   {
+    "id": "react-RA2204",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_2204_make_sure_email_message_is_phishing.md",
+    "sha256": "1e86589eb04e3d8b05e1761ce664defe0d63b92a395d895d25d1d29eb3c3a1ae"
+   },
+   {
+    "id": "react-RA2205",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_2205_extract_observables_from_email_message.md",
+    "sha256": "ff24a2174aef46da172cdc3f79a627ecf2bd6afeddd7232b3c064c5e82f27f88"
+   },
+   {
+    "id": "react-RA3101",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_3101_block_external_ip_address.md",
+    "sha256": "e327879446f5be5cdc113340bdf615076d3eb167286ca2c084813bf44df0b7b5"
+   },
+   {
+    "id": "react-RA3103",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_3103_block_external_domain.md",
+    "sha256": "f3ef8912a0d899265737b92ff3ee4752e37d07a72ff9c6f27a0482285296c945"
+   },
+   {
+    "id": "react-RA4001",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_4001_report_incident_to_external_companies.md",
+    "sha256": "67552cf49b3cafd0b5e7dfafc285c47420f223731c36119d311547609daa1c6c"
+   },
+   {
+    "id": "react-RA4601",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_4601_revoke_authentication_credentials.md",
+    "sha256": "5a2cd063fa5834c78e3f9324f4bc3626af4b03d5dd2767eefec304722b33b46b"
+   },
+   {
+    "id": "react-RA6001",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_6001_develop_incident_report.md",
+    "sha256": "4298317471df345177303bf72a033ec2a49f88fc124a4b12cdba60efb8aef392"
+   },
+   {
+    "id": "react-RA6002",
+    "tipo": "runbook",
+    "path": "docs/Response_Actions/RA_6002_conduct_lessons_learned_exercise.md",
+    "sha256": "34aa2374519ed93574292925fcabb948bed88e6ef447053ac119473da5e88ba1"
+   }
+  ]
+ },
+ {
+  "repo": "demisto/content",
+  "commit": "4724931635fffea0cec3d38bbf82ed71087de355",
+  "licencia": "MIT",
+  "atribucion": "Cortex XSOAR content, Palo Alto Networks (Demisto). MIT License.",
+  "formato": "xsoar",
+  "licencias": {
+   "LICENSE": "750bed19e853274ae3dcec6869a8be57939eb701fa75f47db472c350e7a72016"
+  },
+  "docs": [
+   {
+    "id": "xsoar-AWS-EC2-Instance-Misconfiguration-Remediate-and-Notify",
+    "tipo": "playbook",
+    "path": "Packs/CloudSecurityPostureManagement/Playbooks/AWS_EC2_Instance_Misconfiguration_-_Remediate_and_Notify_README.md",
+    "sha256": "1b20a1c2ca54e3ec7791038cc4710202e9b3e23172f2a77bff17aa051e6024f3"
+   },
+   {
+    "id": "xsoar-AWS-EC2-Instance-Security-Group-Remediation",
+    "tipo": "playbook",
+    "path": "Packs/CloudSecurityPolicyManagement/Playbooks/AWS_-_EC2_Instance_Security_Group_Remediation_README.md",
+    "sha256": "1f09fe8ee87406ce02e55c96a10872c658256ad31a8e5c75a1f7894351c9c139"
+   },
+   {
+    "id": "xsoar-AWS-Enrichment",
+    "tipo": "playbook",
+    "path": "Packs/AWS-Enrichment-Remediation/Playbooks/AWS_-_Enrichment_README.md",
+    "sha256": "e502c7818060daf105af6c2049977c66669b7859a3f79eab43767c3b857a72e9"
+   },
+   {
+    "id": "xsoar-AWS-IAM-Password-Policies-Misconfiguration-Remediate-and-Notify",
+    "tipo": "playbook",
+    "path": "Packs/CloudSecurityPostureManagement/Playbooks/AWS_IAM_Password_Policies_Misconfiguration_-_Remediate_and_Notify_README.md",
+    "sha256": "5008532d875fdb2530dccfd1cc20e5c18388ca96042899b0c8efafcdc307ab86"
+   },
+   {
+    "id": "xsoar-AWS-IAM-User-enrichment",
+    "tipo": "playbook",
+    "path": "Packs/AWS-IAM/Playbooks/playbook-AWS_IAM_-_User_enrichment_README.md",
+    "sha256": "10a9d6b456866fd1f0f897dc7307cc8c28d7d7f12de90494df334e985915fff2"
+   },
+   {
+    "id": "xsoar-AWS-Network-Exposure-Auto-remediate",
+    "tipo": "playbook",
+    "path": "Packs/CloudSecurityPostureManagement/Playbooks/AWS_Network_Exposure_-_Auto-remediate_README.md",
+    "sha256": "c1c99e9b2eec6523fb9009ab636ce9cb61f6c6140e32979c307f3275736534ea"
+   },
+   {
+    "id": "xsoar-AWS-Public-Access-Misconfiguration-Auto-remediate",
+    "tipo": "playbook",
+    "path": "Packs/CloudSecurityPostureManagement/Playbooks/AWS_Public_Access_Misconfiguration_-_Auto-remediate_README.md",
+    "sha256": "7dd9e44cbcc852c000c2121109225dd4f24a88abaeefd4bfc3aecec2e6aa8a2c"
+   },
+   {
+    "id": "xsoar-AWS-S3-Bucket-Publicly-Accessible-Remediate-and-Notify",
+    "tipo": "playbook",
+    "path": "Packs/CloudSecurityPostureManagement/Playbooks/AWS_S3_Bucket_Publicly_Accessible_-_Remediate_and_Notify_README.md",
+    "sha256": "5fbb473d04bc5e0d172f3b17ddb37ee27f3e947b052de89ba02098f3da7ca0c5"
+   },
+   {
+    "id": "xsoar-AWS-Security-Group-Remediation-v2",
+    "tipo": "playbook",
+    "path": "Packs/AWS-Enrichment-Remediation/Playbooks/AWS_-_Security_Group_Remediation_v2_README.md",
+    "sha256": "1697c98c106247657cfda4de4ec50039cfb980633ab312f6aacb7625f5da393f"
+   },
+   {
+    "id": "xsoar-AWS-Unclaimed-S3-Bucket-Remediation",
+    "tipo": "playbook",
+    "path": "Packs/AWS-Enrichment-Remediation/Playbooks/AWS_-_Unclaimed_S3_Bucket_Remediation_README.md",
+    "sha256": "144cc4caaf77526b3bfa6c91b263240ef968fce8b1a8e7201b721835fda94874"
+   },
+   {
+    "id": "xsoar-AWS-Unclaimed-S3-Bucket-Validation",
+    "tipo": "playbook",
+    "path": "Packs/AWS-Enrichment-Remediation/Playbooks/AWS_-_Unclaimed_S3_Bucket_Validation_README.md",
+    "sha256": "8dc14908c6bea41530dae1a2c80e45635434fe194fc8e50a4bfc17e75c07860c"
+   },
+   {
+    "id": "xsoar-AWS-User-Investigation",
+    "tipo": "playbook",
+    "path": "Packs/AWS-Enrichment-Remediation/Playbooks/playbook-AWS_-_User_Investigation_README.md",
+    "sha256": "d0faee2cf03907726c5fc719159fb722237e7c8b49cee75808ace796b4f57ffc"
+   },
+   {
+    "id": "xsoar-Cloud-Compute-Enrichment-Generic",
+    "tipo": "playbook",
+    "path": "Packs/CommonPlaybooks/Playbooks/playbook-Cloud_Compute_Enrichment_-_Generic_README.md",
+    "sha256": "aa358dfd8b13a4a19ed7f7aaa27f04dcb4eb7e1a0ea47f642884ffd5df9218c2"
+   },
+   {
+    "id": "xsoar-Cloud-Credentials-Rotation-AWS",
+    "tipo": "playbook",
+    "path": "Packs/AWS-Enrichment-Remediation/Playbooks/playbook-Cloud_Credentials_Rotation_-_AWS_README.md",
+    "sha256": "5c9a2561799611f2f023b85a2041c1b0a6f9f960ee6165a70c6d419310c3290d"
+   },
+   {
+    "id": "xsoar-Cloud-Credentials-Rotation-Generic",
+    "tipo": "playbook",
+    "path": "Packs/CommonPlaybooks/Playbooks/playbook-Cloud_Credentials_Rotation_-_Generic_README.md",
+    "sha256": "93914869982fe4957775d5bbfcce896f7ce54ba896017d746c9ba2530aae9f07"
+   },
+   {
+    "id": "xsoar-Cloud-Data-Exfiltration-Response",
+    "tipo": "playbook",
+    "path": "Packs/CloudIncidentResponse/Playbooks/playbook-Cloud_Data_Exfiltration_Response_README.md",
+    "sha256": "8fbba0c6aae7fa79e2c74db3488e45ef57cb311b0474c0996a7e4be63d8b3bb2"
+   },
+   {
+    "id": "xsoar-Cloud-Enrichment-Generic",
+    "tipo": "playbook",
+    "path": "Packs/CommonPlaybooks/Playbooks/playbook-Cloud_Enrichment_-_Generic_README.md",
+    "sha256": "b18be5e8d2b829e6d1d686b9f72e0045a73f19b2e8a514a313ad343e4043d6da"
+   },
+   {
+    "id": "xsoar-Cloud-IAM-Enrichment-Generic",
+    "tipo": "playbook",
+    "path": "Packs/CommonPlaybooks/Playbooks/playbook-Cloud_IAM_Enrichment_-_Generic_README.md",
+    "sha256": "1f6e89a3e259eace2d55e0104ba405e91e61808841306b8b05fa4b6a4f33f5d6"
+   },
+   {
+    "id": "xsoar-Cloud-IAM-User-Access-Investigation",
+    "tipo": "playbook",
+    "path": "Packs/CloudIncidentResponse/Playbooks/playbook-Cloud_IAM_User_Access_Investigation_README.md",
+    "sha256": "04c47ba38cad2736bb046e8798854364b58173471d0c50190e1de9d34ab653fc"
+   },
+   {
+    "id": "xsoar-Cloud-Response-AWS",
+    "tipo": "playbook",
+    "path": "Packs/AWS-Enrichment-Remediation/Playbooks/playbook-Cloud_Response_-_AWS_README.md",
+    "sha256": "61976fbc1fe64efed7a644772ade84ad22e738a0934bf79fe41416dfd9317ae4"
+   },
+   {
+    "id": "xsoar-Cloud-Response-Generic",
+    "tipo": "playbook",
+    "path": "Packs/CommonPlaybooks/Playbooks/playbook-Cloud_Response_-_Generic_README.md",
+    "sha256": "5ff8cdabb4d6b7cc025e605b4c9268eb6b1610cbcd65bc92d969a06122cad0e0"
+   },
+   {
+    "id": "xsoar-Cloud-Threat-Hunting-Persistence",
+    "tipo": "playbook",
+    "path": "Packs/CloudIncidentResponse/Playbooks/playbook-Cloud_Threat_Hunting_-_Persistence_README.md",
+    "sha256": "71a936190d83a4f4fbcbfedd64ac91ba0d3c8ad79fd6bc8a5b42c13ee63bc5c6"
+   },
+   {
+    "id": "xsoar-Cloud-Token-Theft-Response",
+    "tipo": "playbook",
+    "path": "Packs/CloudIncidentResponse/Playbooks/playbook-Cloud_Token_Theft_Response_README.md",
+    "sha256": "ed752987018c62631e15926bf1fa9bd0ba04116a6e3586b4e55aa95c596eafd0"
+   },
+   {
+    "id": "xsoar-Cloud-User-Investigation-Generic",
+    "tipo": "playbook",
+    "path": "Packs/CommonPlaybooks/Playbooks/playbook-Cloud_User_Investigation_-_Generic_README.md",
+    "sha256": "87c41b928a2ed76d1502ccd6ea2fc9718de6efd762a54e5bed0e4a9cbbd92a26"
+   },
+   {
+    "id": "xsoar-IP-Whitelist-AWS-Security-Group",
+    "tipo": "playbook",
+    "path": "Packs/AWS-EC2/Playbooks/playbook-IP_Whitelist_-_AWS_Security_Group_README.md",
+    "sha256": "52859367ee1164afce5b55cdaed347fd6e771f44fe318cbf10923e3e12d7884b"
+   }
+  ]
+ },
+ {
+  "repo": "awsdocs/amazon-guardduty-user-guide",
+  "commit": "3156450fda50c0931799a497b0c90127b768cc2f",
+  "licencia": "CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+  "atribucion": "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. Last commit with content (2022-01-03); the repository is archived.",
+  "formato": "markdown",
+  "licencias": {
+   "LICENSE": "a39a4b3d0f411a8217b7c6dd35dc8b06003784ce32d3593d0d2d780a7e9c2f8c",
+   "LICENSE-SAMPLECODE": "7402b63f2a6554a3754723a57ce7fe0ce74fe4694fb82855724042aa53660eba",
+   "LICENSE-SUMMARY": "384b60cc88489c64cbcd2784e456ffc0453ec92278218b9405ccc98afc27b4be"
+  },
+  "docs": [
+   {
+    "id": "guardduty-remediate-ec2",
+    "tipo": "runbook",
+    "path": "doc_source/guardduty_remediate.md",
+    "sha256": "a46b71c6856ee5cf7b8c15915e70d847c5b5ea7da1f61474544b54d0d36fbe3b",
+    "seccion": "Remediating a compromised EC2 instance"
+   },
+   {
+    "id": "guardduty-remediate-s3",
+    "tipo": "runbook",
+    "path": "doc_source/guardduty_remediate.md",
+    "sha256": "a46b71c6856ee5cf7b8c15915e70d847c5b5ea7da1f61474544b54d0d36fbe3b",
+    "seccion": "Remediating a Compromised S3 Bucket"
+   },
+   {
+    "id": "guardduty-remediate-credentials",
+    "tipo": "runbook",
+    "path": "doc_source/guardduty_remediate.md",
+    "sha256": "a46b71c6856ee5cf7b8c15915e70d847c5b5ea7da1f61474544b54d0d36fbe3b",
+    "seccion": "Remediating compromised AWS credentials"
+   }
+  ]
+ },
+ {
+  "repo": "aws-samples/jupyter-notebook-for-incident-response",
+  "commit": "dc1a108ba0b75e7577cbe8103f76a32862714627",
+  "licencia": "MIT-0",
+  "atribucion": "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+  "formato": "notebook",
+  "licencias": {
+   "LICENSE": "7cb750713252efd1d578837ba8785b61319109906f0c10b87adab7cf4badfc42"
+  },
+  "docs": [
+   {
+    "id": "aws-notebook-credential-compromise-analysis",
+    "tipo": "runbook",
+    "path": "Playbooks/IAM Credential Compromise/credential-compromise-analysis.ipynb",
+    "sha256": "cc04602747648f940fcef024c4acbde518379cda405e47939ac9110b5d556ed8"
+   },
+   {
+    "id": "aws-notebook-credential-compromise-containment",
+    "tipo": "runbook",
+    "path": "Playbooks/IAM Credential Compromise/credential-compromise-containment.ipynb",
+    "sha256": "51429b68d79d8b8033ffd467afab82ec464352ea8534b48738a6b05dcd0b4369"
+   },
+   {
+    "id": "aws-notebook-guardduty-analysis",
+    "tipo": "runbook",
+    "path": "Security Lake Playbooks/GuardDuty Findings Analysis/guardduty-analysis.ipynb",
+    "sha256": "0e1850354916d6039328bde0556d40479b753aadae3ff45056a567c535d64e07"
+   },
+   {
+    "id": "aws-notebook-s3-ransomware-response",
+    "tipo": "runbook",
+    "path": "Security Lake Playbooks/S3 Ransomware Response/s3-ransomware-response.ipynb",
+    "sha256": "4bb1c42e405a4071b9cc7048a968adb7a263fab2c418a82da866f13a913831c9"
+   }
+  ]
+ },
+ {
+  "repo": "easttimor/aws-incident-response",
+  "commit": "954ded8f1162ffb2ca3947bc441d5e5f9376e93a",
+  "licencia": "MIT",
+  "atribucion": "Copyright (c) 2020 Timothy Orr",
+  "formato": "markdown",
+  "licencias": {
+   "LICENSE": "c76deba0af52b75a271275a3a1dd9868fd58ea55540bc80096aee48399fc5e47"
+  },
+  "docs": [
+   {
+    "id": "easttimor-iam-investigation",
+    "tipo": "runbook",
+    "path": "README.md",
+    "sha256": "7f39634416bc9a8ba99bd7548ef42fed93f0fe2a4fd024d25bb5836e4bb13575",
+    "seccion": "General IAM Investigation"
+   },
+   {
+    "id": "easttimor-access-key-exposure",
+    "tipo": "runbook",
+    "path": "README.md",
+    "sha256": "7f39634416bc9a8ba99bd7548ef42fed93f0fe2a4fd024d25bb5836e4bb13575",
+    "seccion": "Incident: Access Key Exposure"
+   },
+   {
+    "id": "easttimor-ec2-compromise",
+    "tipo": "runbook",
+    "path": "README.md",
+    "sha256": "7f39634416bc9a8ba99bd7548ef42fed93f0fe2a4fd024d25bb5836e4bb13575",
+    "seccion": "Incident: EC2 Instance Compromise"
+   },
+   {
+    "id": "easttimor-general-queries",
+    "tipo": "runbook",
+    "path": "README.md",
+    "sha256": "7f39634416bc9a8ba99bd7548ef42fed93f0fe2a4fd024d25bb5836e4bb13575",
+    "seccion": "General Purpose Queries"
+   },
+   {
+    "id": "easttimor-api-watchlist",
+    "tipo": "runbook",
+    "path": "README.md",
+    "sha256": "7f39634416bc9a8ba99bd7548ef42fed93f0fe2a4fd024d25bb5836e4bb13575",
+    "seccion": "API Watchlist"
+   },
+   {
+    "id": "easttimor-network-flow-analysis",
+    "tipo": "runbook",
+    "path": "README.md",
+    "sha256": "7f39634416bc9a8ba99bd7548ef42fed93f0fe2a4fd024d25bb5836e4bb13575",
+    "seccion": "Network Flow Analysis"
+   }
+  ]
+ }
+]

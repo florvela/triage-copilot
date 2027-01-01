@@ -1,0 +1,26 @@
+{
+ "consultas": {
+  "guardduty": 73,
+  "guardduty+id": 73,
+  "control": 70,
+  "control+id": 70
+ },
+ "sha256": "25fdb659cff5ab8a6b05a4c8f1c580906934bd4cc7286f3aae67c7999225d5f8",
+ "fuentes": [
+  {
+   "repo": "awsdocs/amazon-guardduty-user-guide",
+   "commit": "3156450fda50c0931799a497b0c90127b768cc2f",
+   "licencia": "CC-BY-SA-4.0"
+  },
+  {
+   "repo": "awsdocs/aws-security-hub-user-guide",
+   "commit": "bda5bf7ddbdf498557b2ac6a538577528004e6d5",
+   "licencia": "CC-BY-SA-4.0"
+  },
+  {
+   "repo": "aws-solutions/automated-security-response-on-aws",
+   "commit": "fa5a3d70216e24c28f61081e1b4428e004ab2b9c",
+   "licencia": "Apache-2.0"
+  }
+ ]
+}
