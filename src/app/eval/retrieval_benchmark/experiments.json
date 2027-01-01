@@ -1,0 +1,42 @@
+{
+  "embeddings": {
+    "minilm": {"id": "sentence-transformers/all-MiniLM-L6-v2", "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"},
+    "bge-small": {"id": "BAAI/bge-small-en-v1.5", "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a", "query_prefix": "Represent this sentence for searching relevant passages: "},
+    "bge-base": {"id": "BAAI/bge-base-en-v1.5", "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a", "query_prefix": "Represent this sentence for searching relevant passages: "},
+    "e5-base": {"id": "intfloat/e5-base-v2", "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd", "query_prefix": "query: ", "doc_prefix": "passage: "},
+    "attack-bert": {"id": "basel/ATTACK-BERT", "revision": "81e30f983a822c606825507b63ae318a6830a8a2"},
+    "bge-m3": {"id": "BAAI/bge-m3", "revision": "5617a9f61b028005a4858fdac845db406aefb181", "fp16": true}
+  },
+  "rerankers": {
+    "msmarco-minilm": {"id": "cross-encoder/ms-marco-MiniLM-L6-v2", "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"},
+    "bge-reranker-base": {"id": "BAAI/bge-reranker-base", "revision": "2cfc18c9415c912f9d8155881c133215df768a70", "fp16": true},
+    "bge-reranker-v2-m3": {"id": "BAAI/bge-reranker-v2-m3", "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e", "fp16": true}
+  },
+  "experiments": {
+    "control": {
+      "about": "Repeats the 10 original queries and compares them with the numbers already reported.",
+      "sets": ["base"], "embeddings": ["minilm"], "rerankers": ["none", "msmarco-minilm"],
+      "strategies": ["rrf", "filter_post:correct", "filter_post_graph:correct"]
+    },
+    "strategies": {
+      "about": "Original models. Compares BM25, dense, fusion, filters, graph and boosting.",
+      "sets": ["mitre", "aws"], "embeddings": ["minilm"], "rerankers": ["none"], "strategies": "all"
+    },
+    "embeddings": {
+      "about": "Which embedding model retrieves best.",
+      "sets": ["mitre", "aws"], "embeddings": ["minilm", "bge-small", "bge-base", "e5-base", "attack-bert", "bge-m3"],
+      "rerankers": ["none"], "strategies": ["dense", "rrf", "production"]
+    },
+    "rerankers": {
+      "about": "Whether a re-ranker helps, and which one.",
+      "sets": ["mitre", "aws"], "embeddings": ["minilm", "bge-m3"],
+      "rerankers": ["none", "msmarco-minilm", "bge-reranker-base", "bge-reranker-v2-m3"], "strategies": ["rrf", "production"]
+    },
+    "depth": {
+      "about": "How much evidence the LLM needs: top_final, per_doc_cap and top_retrieve.",
+      "sets": ["mitre", "aws"], "embeddings": ["minilm", "bge-m3"], "rerankers": ["none", "msmarco-minilm", "bge-reranker-v2-m3"],
+      "strategies": ["production"], "top_retrieve": [30, 100], "per_doc_cap": [1, 2]
+    }
+  },
+  "top_final": [3, 5, 8, 10, 15, 20, 30]
+}

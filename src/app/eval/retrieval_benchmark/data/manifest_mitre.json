@@ -1,0 +1,16 @@
+{
+  "sha256_bundle": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+  "version": "20.1",
+  "documentos": {
+    "campaign": 57,
+    "detection": 706,
+    "group": 178,
+    "mitigation": 595,
+    "mitre": 706,
+    "software": 842
+  },
+  "consultas": 617,
+  "semilla": 20261231,
+  "sha256_corpus": "67ae9d238f49a26520b465e162097e34cb06bcc8ebad37c9e88de8e21ac88df6",
+  "sha256_consultas": "a1e5ca309a7632365de11d7970f283bf45171c530bd9b2ba0b79f3d2a31cbeab"
+}

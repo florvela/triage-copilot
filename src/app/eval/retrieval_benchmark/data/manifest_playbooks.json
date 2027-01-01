@@ -1,0 +1,22 @@
+{
+  "playbook": 195,
+  "runbook": 106,
+  "con_tecnica": 119,
+  "por_repo": {
+    "aws-samples/aws-incident-response-playbooks (playbook)": 19,
+    "aws-samples/aws-customer-playbook-framework (playbook)": 14,
+    "aws-samples/aws-customer-playbook-framework (runbook)": 3,
+    "aws-samples/aws-incident-response-playbooks-workshop (playbook)": 2,
+    "counteractive/incident-response-plan-template (playbook)": 3,
+    "beenuar/AiSOC (playbook)": 64,
+    "guardsight/gsvsoc_cirt-playbook-battle-cards (playbook)": 68,
+    "aws-solutions/automated-security-response-on-aws (runbook)": 79,
+    "atc-project/atc-react (runbook)": 11,
+    "demisto/content (playbook)": 25,
+    "awsdocs/amazon-guardduty-user-guide (runbook)": 3,
+    "aws-samples/jupyter-notebook-for-incident-response (runbook)": 4,
+    "easttimor/aws-incident-response (runbook)": 6
+  },
+  "tecnicas_retiradas_descartadas": 7,
+  "sha256": "bc40992a177ef353884f474707f579ac7c878fa7d50a78ad3773bcd0e7534256"
+}

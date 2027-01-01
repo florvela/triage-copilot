@@ -1,0 +1,52 @@
+Playbooks and runbooks in playbook/ and runbook/ come from the repositories below. They were modified:
+converted to Markdown, with images, link targets, boilerplate notices and maintenance sections removed.
+Each file names its original (origen) and licence (licencia). Full licence texts are in licencias/.
+The original authors do not endorse this project. The material is provided as-is, without warranties.
+
+aws-samples/aws-incident-response-playbooks @ 068966c554b6a7e9fae235116bcd6dc879de1064
+  Licence: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/); sample code MIT-0
+  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+aws-samples/aws-customer-playbook-framework @ 26a60f28852750f07151c60cc3a994a006a10d82
+  Licence: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/); sample code MIT-0
+  © 2024 Amazon Web Services, Inc. or its affiliates. All Rights Reserved.
+
+aws-samples/aws-incident-response-playbooks-workshop @ c996d4cf0117132beea928e537274caa73a8d4e6
+  Licence: MIT-0
+  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+counteractive/incident-response-plan-template @ e75b810072a8276fdb6324682c37017c877744ef
+  Licence: Apache-2.0
+  Copyright 2018 Counteractive Security. Includes content derived from PagerDuty and CERT Societe Generale; see its NOTICE.
+
+beenuar/AiSOC @ c059ccac9e49bb52266c6aa690b92db9e0710eb0
+  Licence: MIT
+  Copyright (c) 2024-present AiSOC contributors. Commit from before the project moved to AGPL-3.0.
+
+guardsight/gsvsoc_cirt-playbook-battle-cards @ 782d2d546ac2be77f6c452ebce5e5ffe25d88339
+  Licence: MIT
+  Copyright (c) 2019 GuardSight, Inc.
+
+aws-solutions/automated-security-response-on-aws @ fa5a3d70216e24c28f61081e1b4428e004ab2b9c
+  Licence: Apache-2.0
+  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+atc-project/atc-react @ 323c3274a9c801e72ef6a88e101e83be236028c2
+  Licence: Apache-2.0
+  RE&CT Framework, ATC Project (@atc_project).
+
+demisto/content @ 4724931635fffea0cec3d38bbf82ed71087de355
+  Licence: MIT
+  Cortex XSOAR content, Palo Alto Networks (Demisto). MIT License.
+
+awsdocs/amazon-guardduty-user-guide @ 3156450fda50c0931799a497b0c90127b768cc2f
+  Licence: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. Last commit with content (2022-01-03); the repository is archived.
+
+aws-samples/jupyter-notebook-for-incident-response @ dc1a108ba0b75e7577cbe8103f76a32862714627
+  Licence: MIT-0
+  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+easttimor/aws-incident-response @ 954ded8f1162ffb2ca3947bc441d5e5f9376e93a
+  Licence: MIT
+  Copyright (c) 2020 Timothy Orr
