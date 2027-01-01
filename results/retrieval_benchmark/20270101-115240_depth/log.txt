@@ -1,0 +1,45 @@
+== depth -> results/retrieval_benchmark/20270101-115240_depth
+  loading mitre
+  mitre: 3415 documents, 6478 chunks, 617 queries
+Traceback (most recent call last):
+  File "/content/triage-copilot/triage-copilot/src/app/eval/retrieval_benchmark/run.py", line 336, in main
+    run_experiment(name, catalog, cfg, models, datasets, out)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/triage-copilot/triage-copilot/src/app/eval/retrieval_benchmark/run.py", line 232, in run_experiment
+    M, Q = models.embed(emb, [c.text for c in data.chunks], data.texts)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/triage-copilot/triage-copilot/src/app/eval/retrieval_benchmark/models.py", line 48, in embed
+    vectors = model.encode([prefix + t for t in texts], normalize_embeddings=True, batch_size=64, show_progress_bar=False)
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/sentence_transformers/SentenceTransformer.py", line 623, in encode
+    out_features = self.forward(features, **kwargs)
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/sentence_transformers/SentenceTransformer.py", line 690, in forward
+    input = module(input, **module_kwargs)
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/sentence_transformers/models/Transformer.py", line 393, in forward
+    output_states = self.auto_model(**trans_features, **kwargs, return_dict=False)
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/transformers/models/xlm_roberta/modeling_xlm_roberta.py", line 943, in forward
+    extended_attention_mask = _prepare_4d_attention_mask_for_sdpa(
+        attention_mask, embedding_output.dtype, tgt_len=seq_length
+    )
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/transformers/modeling_attn_mask_utils.py", line 447, in _prepare_4d_attention_mask_for_sdpa
+    return AttentionMaskConverter._expand_mask(mask=mask, dtype=dtype, tgt_len=tgt_len)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/transformers/modeling_attn_mask_utils.py", line 186, in _expand_mask
+    inverted_mask = 1.0 - expanded_mask
+                    ~~~~^~~~~~~~~~~~~~~
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/torch/_tensor.py", line 39, in wrapped
+    return f(*args, **kwargs)
+  File "/content/triage-copilot/triage-copilot/.venv/lib/python3.13/site-packages/torch/_tensor.py", line 1073, in __rsub__
+    return _C._VariableFunctions.rsub(self, other)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 8.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 4.36 GiB is free. Including non-PyTorch memory, this process has 10.20 GiB memory in use. Of the allocated memory 10.07 GiB is allocated by PyTorch, and 18.97 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+
